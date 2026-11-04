@@ -31,7 +31,6 @@ const STYLE_PROFILES = {
       opacity: 0.16,
       scale: 0.58,
     },
-    gridKind: "baseline",
   },
 
   ruqah: {
@@ -59,7 +58,6 @@ const STYLE_PROFILES = {
       opacity: 0.15,
       scale: 0.52,
     },
-    gridKind: "baseline",
   },
 
   thuluth: {
@@ -86,7 +84,6 @@ const STYLE_PROFILES = {
       opacity: 0.14,
       scale: 0.5,
     },
-    gridKind: "baseline",
   },
 
   muhaqqaq: {
@@ -113,7 +110,6 @@ const STYLE_PROFILES = {
       opacity: 0.14,
       scale: 0.52,
     },
-    gridKind: "baseline",
   },
 
   kufic: {
@@ -141,7 +137,6 @@ const STYLE_PROFILES = {
       opacity: 0.15,
       scale: 0.44,
     },
-    gridKind: "square",
   },
 
   diwani: {
@@ -168,7 +163,6 @@ const STYLE_PROFILES = {
       opacity: 0.14,
       scale: 0.52,
     },
-    gridKind: "baseline",
   },
 
   maghrebi: {
@@ -195,7 +189,6 @@ const STYLE_PROFILES = {
       opacity: 0.15,
       scale: 0.52,
     },
-    gridKind: "baseline",
   },
 
   nastaliq: {
@@ -222,7 +215,6 @@ const STYLE_PROFILES = {
       opacity: 0.14,
       scale: 0.48,
     },
-    gridKind: "hanging",
   },
 };
 

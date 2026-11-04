@@ -31,276 +31,169 @@
     href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Gulzar&family=Harmattan:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500&family=Mirza:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=13" />
+    <link rel="stylesheet" href="styles.css?v=31" />
 </head>
 <body>
   <div class="app" data-ui-language="en">
-    <header class="title-block">
-      <div class="header-actions">
-        <a
-          class="creator-cta"
-          href="https://www.youtube.com/@aiwithyunus"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Want to learn how to build apps like this with AI? Click here to subscribe to my channel on YouTube."
-        >
-          <span class="creator-cta-icon" aria-hidden="true">▶</span>
-          <span class="creator-cta-copy">
-            <strong>Want to learn how to build apps like this with AI?</strong>
-            <small>Click here to subscribe to my channel on YouTube</small>
-          </span>
-        </a>
-        <a
-          class="github-link"
-          href="https://github.com/thiernoyunus/arabic-calligraphy"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="View the Ink source code on GitHub"
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-          </svg>
-        </a>
-      </div>
-      <div class="title">
-        <span class="title-ar">حبر</span>
-        <span class="title-en">Ink</span>
-      </div>
-      <div class="language-switch" role="group" aria-label="Interface language">
-        <button type="button" class="lang-btn active" data-ui-language-choice="en" aria-pressed="true">English</button>
-        <button type="button" class="lang-btn" data-ui-language-choice="ar" aria-pressed="false" lang="ar">العربية</button>
-      </div>
-      <nav class="practice-modes" role="tablist" aria-label="Practice path">
-        <button
-          type="button"
-          class="mode-btn active"
-          role="tab"
-          id="modeWriting"
-          data-practice="writing"
-          aria-selected="true"
-        >
-          <span class="mode-ar ui-ar">كتابة</span>
-          <span class="mode-en ui-en">Writing</span>
-          <span class="mode-sub ui-en">learn the alphabet</span>
-          <span class="mode-sub ui-ar">تعلّم الحروف</span>
+    <header class="topbar">
+      <div class="brand"><span class="brand-ar" lang="ar">حبر</span><span class="brand-en">Ink</span></div>
+
+      <nav class="seg modes" role="tablist" aria-label="Practice path">
+        <button type="button" class="mode-btn active" role="tab" id="modeWriting" data-practice="writing" aria-selected="true">
+          <span class="ui-en">Writing</span><span class="mode-ar" lang="ar">كتابة</span>
         </button>
-        <button
-          type="button"
-          class="mode-btn"
-          role="tab"
-          id="modeCalligraphy"
-          data-practice="calligraphy"
-          aria-selected="false"
-        >
-          <span class="mode-ar ui-ar">خط</span>
-          <span class="mode-en ui-en">Calligraphy</span>
-          <span class="mode-sub ui-en">styles of the pen</span>
-          <span class="mode-sub ui-ar">أنواع الخط</span>
+        <button type="button" class="mode-btn" role="tab" id="modeCalligraphy" data-practice="calligraphy" aria-selected="false">
+          <span class="ui-en">Calligraphy</span><span class="mode-ar" lang="ar">خط</span>
         </button>
       </nav>
+
+      <div class="top-actions">
+        <a class="creator-cta" href="https://www.youtube.com/@aiwithyunus" target="_blank" rel="noopener noreferrer">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="#8B3A2A"/><path d="M10 9v6l5-3z" fill="#FFF8F0"/></svg>
+          <span class="cta-text" data-i18n="cta">Click here to learn how to build apps like this using AI</span>
+        </a>
+        <button type="button" class="icon-btn more-btn" id="moreBtn" popovertarget="moreMenu" aria-label="Language and links"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+        <div class="more-menu" id="moreMenu" popover>
+          <div class="seg lang-seg" role="group" aria-label="Interface language">
+            <button type="button" class="active" data-ui-language-choice="en" aria-pressed="true">EN</button>
+            <button type="button" data-ui-language-choice="ar" aria-pressed="false" lang="ar">عربي</button>
+          </div>
+          <a class="github-link" href="https://github.com/thiernoyunus/arabic-calligraphy" target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 015 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0012 2z"/></svg><span class="github-label" data-i18n="source">Source code</span>
+          </a>
+        </div>
+      </div>
     </header>
 
-    <!-- Writing: the two choices learners need before reaching the paper -->
-    <section class="writing-quick-access writing-only" aria-label="Writing quick access">
-      <div class="quick-picker">
-        <div class="quick-picker-label">
-          <span class="ui-en">Pick a letter</span>
-          <span class="quick-swipe-hint ui-en">swipe left for more ←</span>
-          <span class="ui-ar">اختر حرفًا</span>
-          <span class="quick-swipe-hint ui-ar">اسحب لليسار للمزيد ←</span>
-        </div>
-        <div class="alphabet-strip" id="alphabetStrip" aria-label="Arabic alphabet"></div>
-      </div>
-      <div class="quick-picker">
-        <div class="quick-picker-label">
-          <span class="ui-en">Choose a form</span><span class="ui-ar">اختر شكلًا</span>
-        </div>
-        <div class="quick-form-strip" id="quickFormStrip" role="group" aria-label="Letter form"></div>
-      </div>
-    </section>
-    <div class="calligraphy-style-strip calligraphy-only" aria-label="Calligraphy styles">
-      <span class="presets-label ui-en">Style</span>
-      <span class="presets-label ui-ar">نوع الخط</span>
-      <div class="seg wrap styles" id="styleSeg" role="group" aria-label="style"></div>
-      <button type="button" class="random-word-btn" id="randomWordBtn">Random word</button>
-    </div>
-
     <main class="workspace">
-      <aside class="kb-rail" id="kbDock" aria-label="Practice tools">
-        <!-- Writing lesson -->
-        <div class="writing-rail writing-only" id="writingRail">
-          <div class="forms-block">
-            <div class="presets-label" data-i18n="forms">Letter forms</div>
-            <div class="forms-grid" id="formsGrid"></div>
-          </div>
+      <!-- Choices: left rail on desktop, stacked above/below the paper on tablet and phone -->
+      <aside class="rail rail-left" aria-label="Practice choices">
+        <section class="block block-letter writing-only">
+          <h2 class="lbl" data-i18n="letter">Letter</h2>
+          <div class="strip"><div class="letter-grid" id="alphabetStrip" aria-label="Arabic alphabet"></div></div>
+        </section>
+        <section class="block block-pos writing-only">
+          <h2 class="lbl" data-i18n="position">Position in a word</h2>
+          <div class="form-row" id="quickFormStrip" role="group" aria-label="Letter form"></div>
+        </section>
 
-          <div class="practice-words-block">
-            <div class="presets-label" data-i18n="words">Practice words</div>
-            <div class="practice-words" id="practiceWords"></div>
-            <button type="button" class="random-word-btn writing-random-word" id="randomAlphabetWordBtn">
-              Random practice word
-            </button>
-          </div>
-        </div>
-
-        <!-- Calligraphy: type + words + keyboard -->
-        <div class="calligraphy-only">
-          <div class="kb-rail-head">
-            <div class="kb-rail-title">
-              <strong class="ui-ar">لوحة</strong>
-              <span class="ui-en">Arabic keyboard</span>
-            </div>
-            <button type="button" class="pill kb-toggle" id="kbToggle" aria-expanded="false">
-              Show keyboard
-            </button>
-          </div>
-
-          <label class="field-input" for="typeInput">
-            <input
-              id="typeInput"
-              type="text"
-              dir="rtl"
-              lang="ar"
-              inputmode="none"
-              placeholder="Type Arabic"
-              autocomplete="off"
-              spellcheck="false"
-              enterkeyhint="done"
-            />
+        <section class="block block-style calligraphy-only">
+          <h2 class="lbl" data-i18n="style">Style</h2>
+          <div class="strip"><div class="style-grid" id="styleSeg" role="group" aria-label="Calligraphy style"></div></div>
+        </section>
+        <section class="block block-word calligraphy-only is-collapsed" id="kbDock">
+          <h2 class="lbl lbl-word" data-i18n="word">Word</h2>
+          <label class="word-input" for="typeInput">
+            <span class="lbl" data-i18n="yourWord">Your word</span>
+            <input id="typeInput" type="text" dir="rtl" lang="ar" inputmode="none" placeholder="Type Arabic" autocomplete="off" spellcheck="false" enterkeyhint="done" />
+            <button type="button" class="icon-btn kb-btn" id="kbToggle" aria-expanded="false" aria-controls="arabicKeyboard" aria-label="Show keyboard" title="Show keyboard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></button>
           </label>
-
-          <div class="presets-block" id="presetsBlock">
-            <div class="presets-label" data-i18n="words">Practice words</div>
-            <div class="presets" id="presets"></div>
-          </div>
-
-          <div class="keyboard-block">
-            <div id="arabicKeyboard" class="ar-keyboard-host"></div>
+          <div class="keyboard-block"><div id="arabicKeyboard" class="ar-keyboard-host"></div></div>
+        </section>
+        <div class="paper-switch block block-paper calligraphy-only">
+          <span class="lbl" data-i18n="paper">Paper</span>
+          <div class="seg" role="group" aria-label="Paper">
+            <button type="button" class="active" data-surface="plain" aria-pressed="true" data-i18n="plain">Plain</button>
+            <button type="button" data-surface="grid" aria-pressed="false" data-i18n="lines">Lines</button>
           </div>
         </div>
+
+        <section class="block block-words">
+          <h2 class="lbl writing-only" data-i18n="words">Practice words</h2>
+          <div class="chip-row">
+            <div class="chip-group writing-only" id="practiceWords"></div>
+            <div class="chip-group calligraphy-only" id="presets"></div>
+            <button type="button" class="chip surprise writing-only" id="randomAlphabetWordBtn" data-i18n="surprise">Surprise me</button>
+            <button type="button" class="chip surprise calligraphy-only" id="randomWordBtn" data-i18n="surprise">Surprise me</button>
+          </div>
+        </section>
       </aside>
 
-      <!-- Paper -->
-      <section class="canvas-col">
+      <!-- Paper + its tools -->
+      <section class="stage">
         <div class="canvas-wrap" id="canvasWrap">
           <canvas id="paper" aria-label="Practice paper"></canvas>
           <canvas id="ghost" aria-label="Letter guide to trace"></canvas>
           <canvas id="ink" aria-label="Ink drawing"></canvas>
-          <div class="canvas-scroll-gutter canvas-scroll-gutter-left" aria-hidden="true"></div>
-          <div class="canvas-scroll-gutter canvas-scroll-gutter-right" aria-hidden="true"></div>
           <div class="qalam-cursor" id="qalamCursor" aria-hidden="true"></div>
-          <div class="stroke-numbers" id="strokeNumbers"></div>
           <div class="char-badge" id="charBadge"></div>
         </div>
 
-        <!-- Dock under paper: tools you need while writing -->
-        <div class="canvas-footer" id="canvasFooter">
-          <div class="tool-seg" role="group" aria-label="Drawing tool">
-            <button type="button" class="tool-btn active" id="penToolBtn" data-tool="ink" aria-pressed="true">
-              Pen
-            </button>
-            <button type="button" class="tool-btn" id="eraseToolBtn" data-tool="erase" aria-pressed="false">
-              Eraser
-            </button>
-            <button type="button" class="tool-btn" id="adjustSizeBtn">Adjust sizes</button>
+        <div class="toolbar" id="canvasFooter" role="toolbar" aria-label="Paper tools">
+          <div class="tools">
+            <button type="button" class="tool" id="penToolBtn" data-tool="ink" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg><span data-i18n="pen">Pen</span></button>
+            <button type="button" class="tool" id="eraseToolBtn" data-tool="erase" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12"/><path d="M4.5 15.5l9-9a2 2 0 012.8 0l2.2 2.2a2 2 0 010 2.8L11 19.5H8z"/></svg><span data-i18n="eraser">Eraser</span></button>
+            <button type="button" class="tool" id="undoBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span data-i18n="undo">Undo</span></button>
+            <button type="button" class="tool" id="clearBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg><span data-i18n="clear">Clear</span></button>
+            <button type="button" class="tool" id="sizeBtn" popovertarget="sizePanel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-i18n="size">Size</span></button>
           </div>
-          <div class="footer-actions">
-            <button type="button" class="pill" id="clearBtn" title="Clear the whole paper">
-              Clear page
-            </button>
-            <button type="button" class="pill pill-accent dock-random-btn writing-only" id="dockRandomAlphabetWordBtn">
-              Random practice word
-            </button>
-            <button type="button" class="pill pill-accent dock-random-btn calligraphy-only" id="dockRandomWordBtn">
-              Random word
-            </button>
-            <button type="button" class="pill pill-accent" id="dockShowMeBtn">
-              Watch the stroke order
-            </button>
-            <button
-              type="button"
-              class="pill pill-toggle active"
-              id="dockGhostBtn"
-              aria-pressed="true"
-              title="Show or hide the faint letter to trace"
-            >
-              Tracing outline: on
-            </button>
-          </div>
-          <div class="stroke-count" id="strokeCount" aria-live="polite">0</div>
+          <button type="button" class="toggle" id="dockGhostBtn" aria-pressed="true">
+            <span class="sw" aria-hidden="true"></span><span data-i18n="outline">Outline</span>
+          </button>
+          <button type="button" class="toggle" id="dockArrowsBtn" aria-pressed="true">
+            <span class="sw" aria-hidden="true"></span><span data-i18n="arrows">Arrows</span>
+          </button>
+          <button type="button" class="primary" id="dockShowMeBtn"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span class="primary-label">How to write it</span></button>
+          <span class="visually-hidden" id="strokeCount" aria-live="polite">0</span>
         </div>
 
+        <div class="size-panel" id="sizePanel" popover>
+          <label class="slider-row">
+            <span data-i18n="penSize">Pen size</span>
+            <span class="slider-val" id="weightVal">0.50</span>
+            <input type="range" id="weight" min="0" max="1" step="0.01" value="0.5" />
+          </label>
+          <label class="slider-row">
+            <span data-i18n="textSize">Text size</span>
+            <span class="slider-val" id="textSizeVal">1.00</span>
+            <input type="range" id="textSize" min="0.5" max="1.5" step="0.05" value="1" />
+          </label>
+          <div class="paper-switch  calligraphy-only">
+          <span class="lbl" data-i18n="paper">Paper</span>
+          <div class="seg" role="group" aria-label="Paper">
+            <button type="button" class="active" data-surface="plain" aria-pressed="true" data-i18n="plain">Plain</button>
+            <button type="button" data-surface="grid" aria-pressed="false" data-i18n="lines">Lines</button>
+          </div>
+        </div>
+        </div>
       </section>
 
-      <!-- Right tools -->
-      <aside class="panel" dir="ltr">
-        <section class="panel-block writing-only" id="writingTools">
-          <h2 class="panel-title"><span class="glyph ui-ar">تمرين</span><span class="ui-en">Size</span></h2>
-          <p class="teach-note" data-i18n="writingHelp">
-            Watch first, then trace the light outline on the paper.
-          </p>
-          <label class="slider-row">
-            <span class="slider-label" data-i18n="penSize">Pen size</span>
-            <input type="range" id="writingWeight" min="0" max="1" step="0.01" value="0.5" />
-            <span class="slider-val" id="writingWeightVal">0.50</span>
-          </label>
-          <label class="slider-row">
-            <span class="slider-label" data-i18n="textSize">Text size</span>
-            <input type="range" id="writingTextSize" min="0.5" max="1.5" step="0.05" value="1" />
-            <span class="slider-val" id="writingTextSizeVal">1.00</span>
-          </label>
-          <p class="teach-note subtle" data-i18n="outlineHelp">The tracing outline stays on while you practice.</p>
-          <button type="button" id="writingShowMeBtn" class="visually-hidden" tabindex="-1" aria-hidden="true">Watch the stroke order</button>
-          <input type="checkbox" id="writingGhostGuide" checked class="visually-hidden" tabindex="-1" aria-hidden="true" />
+      <!-- Desktop right rail -->
+      <aside class="rail rail-right" aria-label="About">
+        <section class="block writing-only">
+          <h2 class="lbl" data-i18n="aboutLetter">About this letter</h2>
+          <p class="about-title"><span class="about-glyph" id="aboutGlyph" lang="ar">ب</span> <strong id="aboutName">ba</strong></p>
+          <p class="about-text" id="aboutTip"></p>
+          <p class="about-help" data-i18n="writingHelp">Press How to write it to watch, then trace the outline.</p>
         </section>
-
-        <div class="calligraphy-only">
-          <section class="panel-block" id="penSettings">
-            <h2 class="panel-title"><span class="glyph ui-ar">حبر</span><span class="ui-en">Pen</span></h2>
-            <label class="slider-row">
-              <span class="slider-label" data-i18n="penSize">Pen size</span>
-              <input type="range" id="weight" min="0" max="1" step="0.01" value="0.5" />
-              <span class="slider-val" id="weightVal">0.50</span>
-            </label>
-            <label class="slider-row">
-              <span class="slider-label" data-i18n="textSize">Text size</span>
-              <input type="range" id="textSize" min="0.5" max="1.5" step="0.05" value="1" />
-              <span class="slider-val" id="textSizeVal">1.00</span>
-            </label>
-            <p class="teach-note subtle" data-i18n="outlineSettings">
-              Changes the tracing outline on the paper.
-            </p>
-
-            <div class="field" style="margin-top: 12px">
-              <span class="field-label" data-i18n="paper">Paper</span>
-              <div class="seg" role="group" aria-label="surface">
-                <button type="button" class="seg-btn active" data-surface="plain" data-i18n="plain">Plain</button>
-                <button type="button" class="seg-btn" data-surface="grid" data-i18n="lines">Lines</button>
-              </div>
-            </div>
-          </section>
-
-          <section class="panel-block">
-            <h2 class="panel-title" data-i18n="watchTitle">Watch the stroke order</h2>
-            <p class="teach-note subtle" data-i18n="watchHelp">
-              Watch once. The paper will reset to the tracing outline for your turn.
-            </p>
-            <button type="button" class="teach-play" id="teachPlayBtn">
-              Watch the stroke order
-            </button>
-            <input type="checkbox" id="ghostGuide" class="visually-hidden" tabindex="-1" aria-hidden="true" />
-          </section>
+        <section class="block calligraphy-only">
+          <h2 class="lbl" id="aboutStyleTitle">About Naskh</h2>
+          <p class="about-style" id="aboutStyleName" lang="ar">النسخ</p>
+          <p class="about-text" id="aboutStyleDesc"></p>
+          <div class="paper-switch  calligraphy-only">
+          <span class="lbl" data-i18n="paper">Paper</span>
+          <div class="seg" role="group" aria-label="Paper">
+            <button type="button" class="active" data-surface="plain" aria-pressed="true" data-i18n="plain">Plain</button>
+            <button type="button" data-surface="grid" aria-pressed="false" data-i18n="lines">Lines</button>
+          </div>
         </div>
+        </section>
       </aside>
+
+      <!-- Phone: subscribe card above the bottom toolbar -->
+      <a class="sub-card" href="https://www.youtube.com/@aiwithyunus" target="_blank" rel="noopener noreferrer">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="#8B3A2A"/><path d="M10 9v6l5-3z" fill="#FFF8F0"/></svg>
+        <strong class="sub-card-copy" data-i18n="cta">Click here to learn how to build apps like this using AI</strong>
+      </a>
     </main>
   </div>
 
   <script src="letters.js?v=4"></script>
   <script src="forms.js?v=4"></script>
-  <script src="styles.js?v=4"></script>
-  <script src="glyph.js?v=4"></script>
-  <script src="brush.js?v=4"></script>
+  <script src="styles.js?v=6"></script>
+  <script src="glyph.js?v=10"></script>
+  <script src="brush.js?v=6"></script>
   <script src="keyboard.js?v=4"></script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

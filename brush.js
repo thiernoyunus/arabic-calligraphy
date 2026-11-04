@@ -500,7 +500,7 @@ class BrushEngine {
 
 /**
  * Paper surface renderer (plain / grid / scroll texture).
- * Grid modes: baseline (Arabic mashq), square (Kufic modules), hanging (Nastaʿliq).
+ * Grid: baseline (Arabic mashq) ruling for every style.
  */
 class PaperSurface {
   constructor(canvas) {
@@ -508,7 +508,6 @@ class PaperSurface {
     this.ctx = canvas.getContext("2d");
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.mode = "plain";
-    this.gridKind = "baseline";
     this.penAngleDeg = 35;
     this.showMeasures = true;
   }
@@ -525,10 +524,6 @@ class PaperSurface {
 
   setMode(mode) {
     this.mode = mode;
-  }
-
-  setGridKind(kind) {
-    this.gridKind = kind || "baseline";
   }
 
   setPenAngle(deg) {
@@ -569,13 +564,7 @@ class PaperSurface {
     ctx.globalAlpha = 1;
 
     if (this.mode === "grid") {
-      if (this.gridKind === "square") {
-        this._drawSquareGrid(size);
-      } else if (this.gridKind === "hanging") {
-        this._drawHangingGrid(size);
-      } else {
-        this._drawBaselineGrid(size);
-      }
+      this._drawBaselineGrid(size);
     } else if (this.mode === "scroll") {
       this._drawScroll(size);
     }
@@ -634,114 +623,6 @@ class PaperSurface {
       ctx.stroke();
     }
     ctx.setLineDash([]);
-  }
-
-  /**
-   * Square modular grid for Kufic / geometric practice.
-   */
-  _drawSquareGrid(size) {
-    const ctx = this.ctx;
-    const m = size * 0.1;
-    const box = size - m * 2;
-    const cells = 8;
-    const step = box / cells;
-
-    // Outer frame
-    ctx.strokeStyle = "rgba(139, 58, 42, 0.28)";
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(m, m, box, box);
-
-    // Module grid
-    ctx.strokeStyle = "rgba(139, 58, 42, 0.12)";
-    ctx.lineWidth = 1;
-    for (let i = 1; i < cells; i++) {
-      const x = m + i * step;
-      const y = m + i * step;
-      ctx.beginPath();
-      ctx.moveTo(x, m);
-      ctx.lineTo(x, m + box);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(m, y);
-      ctx.lineTo(m + box, y);
-      ctx.stroke();
-    }
-
-    // Mid axes slightly stronger (symmetry for square Kufic)
-    ctx.strokeStyle = "rgba(139, 58, 42, 0.2)";
-    ctx.beginPath();
-    ctx.moveTo(m + box / 2, m);
-    ctx.lineTo(m + box / 2, m + box);
-    ctx.moveTo(m, m + box / 2);
-    ctx.lineTo(m + box, m + box / 2);
-    ctx.stroke();
-
-    // Corner brackets (architectural feel)
-    ctx.strokeStyle = "rgba(139, 58, 42, 0.25)";
-    const c = 12;
-    ctx.beginPath();
-    ctx.moveTo(m + c, m);
-    ctx.lineTo(m, m);
-    ctx.lineTo(m, m + c);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(m + box - c, m);
-    ctx.lineTo(m + box, m);
-    ctx.lineTo(m + box, m + c);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(m, m + box - c);
-    ctx.lineTo(m, m + box);
-    ctx.lineTo(m + c, m + box);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(m + box, m + box - c);
-    ctx.lineTo(m + box, m + box);
-    ctx.lineTo(m + box - c, m + box);
-    ctx.stroke();
-  }
-
-  /**
-   * Diagonal hanging baseline hint for Nastaʿliq cascade practice.
-   */
-  _drawHangingGrid(size) {
-    const ctx = this.ctx;
-    const m = size * 0.1;
-    const boxW = size - m * 2;
-    const boxH = size - m * 2;
-
-    // Main hanging line: high-right → low-left
-    const x0 = m + boxW * 0.92;
-    const y0 = m + boxH * 0.32;
-    const x1 = m + boxW * 0.08;
-    const y1 = m + boxH * 0.72;
-
-    // Parallel cascade guides (word-step bands)
-    const offsets = [-0.12, -0.06, 0, 0.06, 0.12, 0.18];
-    for (let i = 0; i < offsets.length; i++) {
-      const o = offsets[i] * boxH;
-      const strong = i === 2;
-      ctx.strokeStyle = strong
-        ? "rgba(139, 58, 42, 0.38)"
-        : "rgba(139, 58, 42, 0.12)";
-      ctx.lineWidth = strong ? 1.4 : 1;
-      if (!strong) ctx.setLineDash([4, 6]);
-      else ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.moveTo(x0, y0 + o);
-      ctx.lineTo(x1, y1 + o);
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-
-    // Soft vertical bounds
-    ctx.strokeStyle = "rgba(139, 58, 42, 0.1)";
-    ctx.beginPath();
-    ctx.moveTo(m, m + boxH * 0.15);
-    ctx.lineTo(m, m + boxH * 0.9);
-    ctx.moveTo(m + boxW, m + boxH * 0.15);
-    ctx.lineTo(m + boxW, m + boxH * 0.9);
-    ctx.stroke();
   }
 
   /** Classical nuqṭa = diamond from the pen tip */

@@ -1,790 +1,536 @@
+/* حبر · Ink — one slim top bar, the paper as the hero, tools right under it.
+   Layouts: desktop ≥1200 (3 columns) · 1000–1199 (2 columns) · tablet 700–999 (stacked) · phone <700. */
+
 :root {
   --bg: #f3efe6;
-  --paper: #f7f2e8;
+  --paper: #fbf8f1;
+  --surface: #fffdf8;
   --ink: #1a1714;
-  --ink-soft: rgba(26, 23, 20, 0.62);
-  --ink-faint: rgba(26, 23, 20, 0.28);
-  --ink-ghost: rgba(26, 23, 20, 0.12);
-  --line: rgba(26, 23, 20, 0.1);
+  --ink-2: #3f3730;
+  --ink-3: #5a5048;
+  --line: #d9d0bf;
+  --line-2: #ddd5c7;
+  --seg: #e9e3d6;
   --accent: #8b3a2a;
-  --accent-soft: rgba(139, 58, 42, 0.55);
-  --panel-w: 220px;
-  --kb-w: 280px;
-  --canvas: min(58vmin, 520px);
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Safe areas for notched iPhone / home indicator */
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-right: env(safe-area-inset-right, 0px);
+  --accent-ink: #fff8f0;
+  --ui: "IBM Plex Sans Arabic", "Helvetica Neue", sans-serif;
+  --naskh: "Noto Naskh Arabic", "Amiri", serif;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-left: env(safe-area-inset-left, 0px);
-  --tap: 44px; /* Apple HIG minimum touch target */
+  /* Paper size: set per layout below */
+  --canvas: 560px;
 }
 
 * {
   box-sizing: border-box;
 }
 
-html, body {
-  margin: 0;
-  min-height: 100%;
-  min-height: 100dvh;
+html {
+  overflow-x: clip;
   background: var(--bg);
-  color: var(--ink);
-  font-family: "IBM Plex Sans Arabic", "Helvetica Neue", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  /* Stop iOS from inflating text */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 body {
-  overflow-x: hidden;
-  /* Overscroll bounce on iOS can feel nicer with this */
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--ui);
+  -webkit-font-smoothing: antialiased;
   overscroll-behavior-x: none;
 }
 
-button, input {
+button,
+input {
   font: inherit;
   color: inherit;
 }
 
 button {
   cursor: pointer;
-  border: none;
+  border: 0;
   background: none;
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Inputs on iOS: avoid auto-zoom (font-size < 16px triggers zoom) */
-input,
-textarea,
-select {
-  font-size: 16px;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-/* ── Shell — calm centered studio ── */
-.app {
-  min-height: 100vh;
-  min-height: 100dvh;
-  position: relative;
-  padding:
-    max(20px, var(--safe-top))
-    max(16px, var(--safe-right))
-    max(28px, var(--safe-bottom))
-    max(16px, var(--safe-left));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 100vw;
+[lang="ar"] {
+  font-family: var(--naskh);
 }
 
-.title-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-  width: min(100%, 520px);
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
 }
 
-.language-switch {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(255, 253, 248, 0.72);
-}
-
-.lang-btn {
-  min-height: 30px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  color: var(--ink-soft);
-  font-size: 0.72rem;
-}
-
-.lang-btn.active {
-  background: var(--ink);
-  color: var(--paper);
-}
-
+/* Mode + language visibility */
+.app.is-writing .calligraphy-only,
+.app.is-calligraphy .writing-only,
 .app[data-ui-language="en"] .ui-ar,
-.app[data-ui-language="en"] .letter-title-ar,
-.app[data-ui-language="en"] .form-label-ar,
 .app[data-ui-language="ar"] .ui-en {
   display: none !important;
 }
 
-.app[data-ui-language="ar"] .letter-title-en,
-.app[data-ui-language="ar"] .form-label-en {
-  display: none !important;
-}
-
-.app[data-ui-language="ar"] .mode-btn,
-.app[data-ui-language="ar"] .panel,
-.app[data-ui-language="ar"] .kb-rail,
-.app[data-ui-language="ar"] .canvas-footer {
-  font-family: "IBM Plex Sans Arabic", sans-serif;
-}
-
-.header-actions {
-  align-self: flex-end;
+.app {
+  min-height: 100dvh;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  order: -1;
-  margin-bottom: -2px;
-}
-
-.github-link {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: rgba(255, 253, 248, 0.78);
-  color: var(--ink-soft);
-  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
-}
-
-.github-link svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-}
-
-.github-link:hover {
-  border-color: rgba(26, 23, 20, 0.3);
-  background: #fffdf8;
-  color: var(--ink);
-  transform: translateY(-1px);
-}
-
-.github-link:focus-visible {
-  outline: 2px solid rgba(139, 58, 42, 0.65);
-  outline-offset: 3px;
-}
-
-.creator-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 296px;
-  min-height: 58px;
-  padding: 10px 14px;
-  border: 1px solid var(--accent);
-  border-radius: 12px;
-  background: var(--accent);
-  box-shadow: 0 5px 16px rgba(80, 34, 24, 0.18);
-  color: #fffaf1;
-  font-size: 0.84rem;
-  line-height: 1.15;
-  text-align: left;
-  text-decoration: none;
-  transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
-}
-
-.creator-cta-icon {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 auto;
-  place-items: center;
-  padding-left: 2px;
-  border-radius: 50%;
-  background: #fffaf1;
-  color: var(--accent);
-  font-size: 0.7rem;
-}
-
-.creator-cta-copy {
-  display: flex;
-  min-width: 0;
   flex-direction: column;
-  gap: 3px;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
-.creator-cta-copy strong {
+.lbl {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  letter-spacing: 0.01em;
+}
+
+/* ── Top bar ── */
+.topbar {
+  flex: none;
+  height: 64px;
+  padding: 0 28px;
+  padding-top: env(safe-area-inset-top, 0px);
+  box-sizing: content-box;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid #e2dacb;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.brand-ar {
+  font-weight: 600;
+}
+
+.brand-en {
+  font-family: "Cormorant Garamond", serif;
   font-weight: 500;
 }
 
-.creator-cta-copy small {
-  color: rgba(255, 250, 241, 0.78);
-  font-size: 0.74rem;
-}
-
-@media (min-width: 901px) {
-  .header-actions {
-    position: absolute;
-    top: max(20px, var(--safe-top));
-    right: max(16px, var(--safe-right));
-    margin-bottom: 0;
-  }
-
-  .practice-modes {
-    margin-top: 48px;
-  }
-}
-
-.creator-cta:hover {
-  background: #a34734;
-  box-shadow: 0 7px 20px rgba(80, 34, 24, 0.24);
-  transform: translateY(-2px);
-}
-
-.creator-cta:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.creator-cta span:first-child {
-  min-width: 0;
-}
-
-.title {
+.seg {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  user-select: none;
-  direction: ltr;
+  padding: 3px;
+  gap: 2px;
+  background: var(--seg);
+  border-radius: 10px;
 }
 
-.title-ar {
-  font-family: "Amiri", serif;
-  font-size: 2rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1;
+.seg button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #4a4139;
+  white-space: nowrap;
 }
 
-.title-en {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 2rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  line-height: 1;
+.seg button:hover {
+  color: var(--ink);
 }
 
-/* Practice path: Writing vs Calligraphy */
-.practice-modes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  width: 100%;
-}
-
-.mode-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(26, 23, 20, 0.12);
-  background: rgba(255, 253, 248, 0.55);
-  text-align: left;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.mode-btn:hover {
-  border-color: rgba(26, 23, 20, 0.22);
-  background: rgba(255, 253, 248, 0.95);
-}
-
-.mode-btn.active {
-  border-color: rgba(26, 23, 20, 0.45);
-  background: #fffdf8;
-  box-shadow:
-    0 2px 10px rgba(60, 40, 20, 0.07),
-    inset 0 0 0 1px rgba(26, 23, 20, 0.06);
-}
-
-.mode-btn:not(.active) {
-  opacity: 0.78;
-}
-
-.mode-btn:not(.active):hover {
-  opacity: 1;
+.seg button.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(26, 23, 20, 0.12);
 }
 
 .mode-ar {
-  font-family: "Amiri", serif;
-  font-size: 1.2rem;
-  color: var(--ink);
-  line-height: 1.15;
-  display: block;
+  margin-inline-start: 6px;
+  font-size: 14px;
 }
 
-.mode-en {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1rem;
-  color: var(--ink-soft);
-  display: block;
+.app[data-ui-language="ar"] .mode-ar {
+  margin: 0;
+  font-size: 16px;
+}
+
+.top-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.creator-cta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 16px 4px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.creator-cta:hover {
+  filter: brightness(1.1);
+}
+
+.creator-cta svg {
+  flex: none;
+}
+
+.creator-cta svg rect {
+  fill: var(--accent-ink);
+}
+
+.creator-cta svg path {
+  fill: var(--accent);
+}
+
+.cta-text {
+  max-width: 230px;
+  font-size: 13px;
+  font-weight: 600;
   line-height: 1.2;
 }
 
-.mode-sub {
-  font-size: 0.7rem;
-  color: var(--ink-faint);
-  margin-top: 3px;
-  line-height: 1.35;
-  display: block;
-}
-
-.mode-btn.active .mode-en {
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
   color: var(--ink);
 }
 
-.mode-btn.active .mode-sub {
-  color: var(--ink-soft);
+.icon-btn:hover {
+  border-color: #b9ad98;
 }
 
-/* ── Mode visibility: writing-only vs calligraphy-only ── */
-.writing-only {
-  display: none;
-}
-
-.calligraphy-only {
-  display: none;
-}
-
-.app.is-writing .writing-only {
+.github-link {
   display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--ink-2);
+  font-size: 14px;
+  text-decoration: none;
 }
 
-.app.is-calligraphy .calligraphy-only {
+.github-link:hover {
+  color: var(--ink);
+}
+
+/* The "⋯" menu is a native popover on tablet/phone, and sits inline on desktop */
+.more-menu,
+.size-panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 18px 40px -16px rgba(26, 23, 20, 0.35);
+}
+
+.more-menu:popover-open {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 190px;
 }
 
-/* The writing choices stay visible before the paper on every screen size. */
-.app.is-writing .writing-quick-access.writing-only {
+.lang-seg button {
+  flex: 1;
+}
+
+/* ── Workspace (desktop default) ── */
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: clamp(270px, 22vw, 320px) minmax(0, 1fr) clamp(200px, 17vw, 240px);
+  gap: clamp(24px, 3vw, 40px);
+  align-items: start;
+  padding: 24px 28px;
+  --canvas: clamp(
+    320px,
+    min(
+      100dvh - 196px,
+      100vw - 72px - clamp(270px, 22vw, 320px) - clamp(200px, 17vw, 240px) - 2 * clamp(24px, 3vw, 40px)
+    ),
+    760px
+  );
+}
+
+.rail {
   display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
 }
 
-.writing-quick-access {
-  width: min(100%, 1180px);
-  margin: 0 auto 18px;
+.block {
+  display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
 
-.quick-picker {
+.stage {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
 }
 
-.quick-picker-label {
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-
-.quick-swipe-hint {
+.sub-card,
+.rail .block-paper {
   display: none;
 }
 
-/* The detailed form chooser remains in the desktop lesson rail. */
-.quick-picker + .quick-picker {
-  display: none;
+/* ── Chips ── */
+.alphabet-btn,
+.quick-form-btn,
+.practice-word-btn,
+.preset,
+.style-btn,
+.chip {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
 }
 
-/* Writing lesson rail */
-.app.is-writing .writing-rail.writing-only {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: calc(100vh - 200px);
-  overflow-y: auto;
-  padding-bottom: 8px;
-  scrollbar-width: thin;
+.alphabet-btn:hover,
+.quick-form-btn:hover,
+.practice-word-btn:hover,
+.preset:hover,
+.style-btn:hover,
+.chip:hover {
+  border-color: #b9ad98;
 }
 
-/* Writing tools panel block */
-.app.is-writing #writingTools.writing-only {
-  display: flex;
-  flex-direction: column;
+.alphabet-btn.active,
+.quick-form-btn.active,
+.practice-word-btn.active,
+.preset.active,
+.style-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
 }
 
-/* Calligraphy chrome stacks as column */
-.app.is-calligraphy .calligraphy-only {
-  flex-direction: column;
-  gap: 12px;
-}
-
-.app.is-calligraphy .panel > .calligraphy-only {
-  gap: 0;
-}
-
-/* ── Alphabet strip (Writing, full width) ── */
-.alphabet-strip {
-  width: min(100%, 1180px);
-  margin: 0 auto 18px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(26, 23, 20, 0.08);
-  background: rgba(255, 253, 248, 0.7);
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
+.strip {
   direction: rtl;
 }
 
-.writing-quick-access .alphabet-strip {
-  display: flex;
-  width: 100%;
-  margin: 0;
-}
-
-.quick-form-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.quick-form-btn {
-  min-height: 38px;
-  padding: 7px 11px;
-  border: 1px solid rgba(26, 23, 20, 0.16);
-  border-radius: 999px;
-  background: rgba(255, 253, 248, 0.72);
-  color: var(--ink-soft);
-  font-size: 0.82rem;
-  line-height: 1;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-
-.quick-form-btn:hover {
-  border-color: rgba(26, 23, 20, 0.3);
-  color: var(--ink);
-}
-
-.quick-form-btn.active {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 500;
+.letter-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .alphabet-btn {
-  min-width: 40px;
-  min-height: 40px;
-  padding: 0 8px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  font-family: "Noto Naskh Arabic", "Amiri", serif;
-  font-size: 1.3rem;
-  color: var(--ink-soft);
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: background 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s;
+  min-height: 46px;
+  font-family: var(--naskh);
+  font-size: 22px;
+  line-height: 1;
 }
 
-.alphabet-btn:hover {
-  background: rgba(26, 23, 20, 0.05);
-  border-color: var(--line);
-  color: var(--ink);
-}
-
-.alphabet-btn.active {
-  background: #fff;
-  border-color: rgba(26, 23, 20, 0.35);
-  color: var(--ink);
-  box-shadow: 0 1px 6px rgba(60, 40, 20, 0.08);
-}
-
-/* ── Writing lesson rail ── */
-.writing-rail {
-  flex-direction: column;
-  gap: 14px;
-}
-
-.letter-title {
+.form-row {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-bottom: 4px;
+  gap: 6px;
+  direction: rtl;
 }
 
-.letter-title-ar {
-  font-family: "Noto Naskh Arabic", "Amiri", serif;
-  font-size: 1.55rem;
-  font-weight: 500;
-  line-height: 1.15;
-  color: var(--ink);
-}
-
-.letter-title-en {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 0.95rem;
-  color: var(--ink-soft);
-  text-transform: lowercase;
-}
-
-.forms-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.forms-note {
-  margin: 0;
-  font-size: 0.72rem;
-  line-height: 1.45;
-  color: var(--ink-faint);
-}
-
-.forms-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
-}
-
-.form-card {
+.quick-form-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 60px;
+  padding: 4px 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 76px;
-  padding: 8px 6px 8px;
-  border-radius: 10px;
-  border: 1px solid rgba(26, 23, 20, 0.1);
-  background: #fffdf8;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
-.form-card:hover {
-  border-color: rgba(26, 23, 20, 0.22);
+.quick-form-glyph {
+  font-size: 20px;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
-.form-card.active {
-  border-color: rgba(26, 23, 20, 0.4);
-  box-shadow: 0 0 0 1px rgba(26, 23, 20, 0.08);
-  background: #fff;
-}
-
-/* Connect card: full width under the 2×2 form grid */
-.form-card.form-card-chain {
-  grid-column: 1 / -1;
-  min-height: 64px;
-  flex-direction: row;
-  justify-content: space-between;
-  padding: 10px 14px;
-  gap: 12px;
-  background: rgba(255, 253, 248, 0.95);
-}
-
-.form-card.form-card-chain .form-glyph {
-  font-size: 1.85rem;
-  min-height: auto;
-}
-
-.form-card.form-card-chain .form-meta {
-  align-items: flex-end;
-  text-align: right;
-}
-
-.form-glyph {
-  /* Same clear school Naskh as the practice paper */
-  font-family: "Noto Naskh Arabic", "Amiri", serif;
-  font-size: 1.7rem;
-  line-height: 1.15;
-  color: var(--ink);
-  min-height: 1.25em;
-  direction: rtl;
+.quick-form-label {
+  font-size: 12px;
   font-weight: 500;
 }
 
-.form-meta {
+.style-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.style-btn {
+  min-height: 64px;
+  padding: 4px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0;
+  justify-content: center;
 }
 
-.form-label-ar {
-  font-family: "Amiri", serif;
-  font-size: 0.9rem;
-  color: var(--ink-soft);
+.style-name {
+  font-size: 22px;
+  line-height: 1.6;
+  white-space: nowrap;
 }
 
-.form-label-en {
-  font-size: 0.68rem;
-  color: var(--ink-faint);
-  letter-spacing: 0.02em;
+.style-btn small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
 }
 
-.form-card.is-same .form-glyph {
-  opacity: 0.75;
+.style-btn.active small {
+  color: var(--line);
 }
 
-/* Practice words row */
-.practice-words-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.practice-words {
+.chip-row {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   direction: rtl;
 }
 
-.practice-word-btn {
-  min-height: 40px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(26, 23, 20, 0.1);
-  background: #fffdf8;
-  /* Same clear school Naskh as the paper — not calligraphic Amiri */
-  font-family: "Noto Naskh Arabic", "Amiri", serif;
-  font-size: 1.2rem;
+.chip-group {
+  display: contents;
+}
+
+.practice-word-btn,
+.preset {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  font-family: var(--naskh);
+  font-size: 18px;
+}
+
+.surprise {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--ink-soft);
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.12s, background 0.12s, color 0.12s;
+  color: var(--ink-2);
+  unicode-bidi: plaintext;
 }
 
-.practice-word-btn:hover,
-.practice-word-btn.active {
-  border-color: rgba(26, 23, 20, 0.3);
-  color: var(--ink);
-  background: #fff;
+/* ── Word input (calligraphy) ── */
+.lbl-word {
+  margin-bottom: 0;
 }
 
-/* Writing tools (right rail, slim) */
-.writing-tools-actions {
+.word-input {
   display: flex;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.writing-tools-actions .pill {
-  flex: 1;
-  text-align: center;
-}
-
-/* Writing mode defaults (desktop sizes applied in min-width queries below) */
-.app.is-writing {
-  --kb-w: 250px;
-  --panel-w: 170px;
-  --canvas: min(92vw, 400px);
-}
-
-.app.is-writing .title-block {
-  margin-bottom: 12px;
-}
-
-/* The controls under the paper are core actions, not background decoration. */
-.app.is-writing .canvas-footer {
-  opacity: 1;
-}
-
-.app.is-writing .hint {
-  max-width: var(--canvas);
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-}
-
-/* Connect is the star action in the lesson rail */
-.form-card.form-card-chain.active {
-  border-color: rgba(139, 58, 42, 0.45);
-  box-shadow: 0 0 0 1px rgba(139, 58, 42, 0.12);
-}
-
-.form-card.form-card-chain .form-label-en {
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-
-/* ── Workspace: mobile-first single column, then multi-column on desktop ── */
-.workspace {
-  width: min(100%, 1180px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-  justify-items: stretch;
-  direction: ltr;
-  min-width: 0;
-}
-
-.calligraphy-style-strip {
-  width: min(100%, 640px);
-  flex-direction: column;
-  gap: 8px;
-  margin: 0 auto 12px;
-}
-
-.app.is-calligraphy .calligraphy-style-strip.calligraphy-only {
-  display: flex;
-}
-
-/* Paper first on narrow screens; forms before secondary pen-size panel */
-.canvas-col { order: 1; }
-.kb-rail { order: 2; }   /* Writing forms / Calligraphy keyboard next */
-.panel { order: 3; }     /* Extra settings last */
-
-@media (min-width: 901px) {
-  .workspace {
-    grid-template-columns: var(--kb-w) 1fr var(--panel-w);
-    gap: 36px;
-    justify-items: stretch;
-  }
-
-  .app.is-writing .workspace {
-    grid-template-columns: var(--kb-w) 1fr var(--panel-w);
-    gap: 24px;
-  }
-
-  .app.is-writing {
-    --canvas: min(64vmin, 560px);
-  }
-
-  /* Restore natural document order on desktop */
-  .canvas-col,
-  .panel,
-  .kb-rail {
-    order: initial;
-  }
-}
-
-/* ── Center: paper ── */
-.canvas-col {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  min-width: 0;
-  justify-self: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-inline: 14px 4px;
+  border: 1px solid #cfc5b3;
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: text;
 }
 
+.word-input:focus-within {
+  border-color: var(--ink);
+}
+
+.word-input .lbl {
+  flex: none;
+}
+
+#typeInput {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: var(--naskh);
+  font-size: 20px;
+  text-align: right;
+}
+
+#typeInput::placeholder {
+  color: #6f6559;
+  font-size: 16px;
+}
+
+.kb-btn {
+  width: 44px;
+  height: 40px;
+}
+
+.kb-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.is-collapsed .keyboard-block {
+  display: none;
+}
+
+.paper-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.paper-switch .seg {
+  align-self: flex-start;
+}
+
+/* ── Paper ── */
 .canvas-wrap {
   position: relative;
+  flex: none;
   width: var(--canvas);
   height: var(--canvas);
   background: var(--paper);
-  box-shadow:
-    0 0 0 1px rgba(26, 23, 20, 0.06),
-    0 18px 50px rgba(60, 40, 20, 0.06);
-  touch-action: none;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
   overflow: hidden;
+  box-shadow: 0 1px 0 rgba(26, 23, 20, 0.04), 0 12px 32px -18px rgba(26, 23, 20, 0.25);
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-}
-
-.canvas-scroll-gutter {
-  display: none;
+  direction: ltr;
 }
 
 #paper,
@@ -803,134 +549,9 @@ select {
 }
 
 #ink {
-  cursor: crosshair;
   z-index: 2;
-  touch-action: none;
-}
-
-.stroke-numbers {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.stroke-numbers .num {
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1px solid var(--accent-soft);
-  color: var(--accent);
-  font-size: 10px;
-  font-family: "Cormorant Garamond", serif;
-  display: grid;
-  place-items: center;
-  background: rgba(247, 242, 232, 0.85);
-  transform: translate(-50%, -50%);
-}
-
-.char-badge {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  left: 16px;
-  z-index: 3;
-  font-family: "Noto Naskh Arabic", "Amiri", serif;
-  font-size: 1.05rem;
-  color: var(--ink-faint);
-  pointer-events: none;
-  text-align: right;
-  direction: rtl;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.canvas-footer {
-  width: var(--canvas);
-  margin-top: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  direction: ltr;
-}
-
-.footer-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.app.is-writing #dockRandomAlphabetWordBtn,
-.app.is-calligraphy #dockRandomWordBtn {
-  display: none;
-}
-
-/* Pen / Eraser switch — right under the paper */
-.tool-seg {
-  display: inline-flex;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: rgba(255, 253, 248, 0.9);
-  padding: 3px;
-  gap: 2px;
-}
-
-/* Size controls already live in the side panel on larger screens. */
-#adjustSizeBtn {
-  display: none;
-}
-
-.tool-btn {
-  min-height: 36px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: background 0.12s, color 0.12s;
-}
-
-.tool-btn.active {
-  background: var(--ink);
-  color: #f7f2e8;
-}
-
-.tool-btn:not(.active):hover {
-  color: var(--ink);
-  background: rgba(26, 23, 20, 0.05);
-}
-
-.pill-accent {
-  border-color: rgba(139, 58, 42, 0.35);
-  color: var(--accent);
-}
-
-.pill-accent:hover {
-  background: rgba(139, 58, 42, 0.08);
-  border-color: rgba(139, 58, 42, 0.5);
-  color: var(--accent);
-}
-
-.pill-toggle.active {
-  background: rgba(26, 23, 20, 0.1);
-  border-color: rgba(26, 23, 20, 0.28);
-  color: var(--ink);
-}
-
-#ink.is-erasing {
-  cursor: cell;
-}
-
-/* Keep the system cursor visible on the paper.
-   A custom pen overlay previously hid it and could leave no cursor at all. */
-#ink {
   cursor: crosshair;
+  touch-action: none;
 }
 
 #ink.is-erasing {
@@ -941,251 +562,307 @@ select {
   display: none !important;
 }
 
-.visually-hidden {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
+.char-badge {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 3;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
 
-/* Focus rings for keyboard / a11y */
-.mode-btn:focus-visible,
-.tool-btn:focus-visible,
-.pill:focus-visible,
-.form-card:focus-visible,
-.alphabet-btn:focus-visible,
-.teach-play:focus-visible,
-.seg-btn:focus-visible,
-.practice-word-btn:focus-visible {
-  outline: 2px solid rgba(139, 58, 42, 0.65);
-  outline-offset: 2px;
+:root[dir="rtl"] .char-badge {
+  direction: rtl;
+  text-align: left;
 }
 
-.quick-form-btn:focus-visible {
-  outline: 2px solid rgba(139, 58, 42, 0.65);
-  outline-offset: 2px;
+/* ── Toolbar under the paper ── */
+.toolbar {
+  width: max-content;
+  min-width: var(--canvas);
+  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
-.pill {
-  padding: 6px 14px;
-  min-height: 34px;
-  border-radius: 999px;
-  border: 1px solid rgba(26, 23, 20, 0.2);
-  background: rgba(255, 253, 248, 0.72);
-  color: var(--ink-soft);
-  font-size: 0.78rem;
-  letter-spacing: 0.01em;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+.tools {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
 }
 
-.pill:hover {
-  background: rgba(26, 23, 20, 0.04);
-  border-color: rgba(26, 23, 20, 0.18);
-  color: var(--ink);
+.tool {
+  min-width: 54px;
+  min-height: 52px;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
 }
 
-.canvas-footer .pill {
-  color: var(--ink-soft);
+.tool:hover {
+  background: #f1ebdf;
 }
 
-.canvas-footer .pill-toggle.active {
+.tool[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* On/off chips: filled = on */
+.toggle .sw {
+  display: none;
+}
+
+.toggle[aria-pressed="true"] {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
 }
 
-.stroke-count {
-  font-family: "Cormorant Garamond", serif;
-  font-size: 0.95rem;
-  color: var(--ink-faint);
-  min-width: 1.5ch;
-  text-align: right;
+.toggle + .toggle {
+  margin-inline-start: 0;
 }
 
-.hint {
-  width: var(--canvas);
-  margin: 10px 0 0;
-  font-size: 0.78rem;
-  color: var(--ink-faint);
-  text-align: center;
-  line-height: 1.4;
-}
-
-.link {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  margin-inline-start: 4px;
-}
-
-/* ── Left rail: keyboard ── */
-.kb-rail {
-  width: 100%;
-  min-width: 0;
-  padding-top: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: calc(100vh - 140px);
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
-  padding-inline-end: 4px;
-}
-
-.kb-rail-head {
+.toggle {
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  direction: ltr;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 500;
 }
 
-.kb-rail-title {
+.sw {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  border: 1px solid #8a7f70;
+  background: var(--line);
+  transition: background 0.15s;
+}
+
+.sw::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px rgba(26, 23, 20, 0.25);
+  transition: inset-inline-start 0.15s;
+}
+
+.toggle[aria-pressed="true"] .sw {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.toggle[aria-pressed="true"] .sw::after {
+  inset-inline-start: 16px;
+  box-shadow: none;
+}
+
+.primary {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.kb-rail-title strong {
-  font-family: "Amiri", serif;
-  font-size: 1.15rem;
-  font-weight: 400;
-  color: var(--ink);
+.primary:hover {
+  background: #7a3223;
 }
 
-.kb-rail-title span {
-  font-family: "Cormorant Garamond", serif;
-  font-size: 0.95rem;
-  color: var(--ink-faint);
+.primary:disabled {
+  cursor: progress;
 }
 
-.kb-toggle {
-  flex-shrink: 0;
-  font-size: 0.7rem !important;
-  padding: 5px 10px !important;
-  min-height: 30px;
+/* ── Size panel ── */
+.size-panel {
+  width: min(300px, calc(100vw - 16px));
 }
 
-.kb-rail.is-collapsed .keyboard-block {
+.size-panel:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.slider-val {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+  grid-column: 1 / -1;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  background: transparent;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--ink);
+  cursor: grab;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid var(--surface);
+  cursor: grab;
+}
+
+/* ── About rail (desktop) ── */
+.rail-right {
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.rail-right p {
+  margin: 0;
+}
+
+.about-title {
+  font-size: 15px;
+}
+
+.about-glyph {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.about-title strong {
+  font-weight: 600;
+  margin-inline-start: 6px;
+}
+
+.about-style {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.about-text {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.about-text:empty {
   display: none;
 }
 
-.field-input {
-  display: block;
+.about-help {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-3);
 }
 
-#typeInput {
-  width: 100%;
-  text-align: center;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  /* ≥16px so iOS Safari won’t zoom when focusing the field */
-  font-size: max(16px, 1.15rem);
-  min-height: var(--tap);
+.rail-right .paper-switch {
+  margin-top: 12px;
+}
+
+/* ── Phone subscribe card ── */
+.sub-card {
+  /* Only as wide as its words, centred */
+  width: fit-content;
+  justify-self: center;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 14px;
   padding: 10px 12px;
-  font-family: "Amiri", serif;
-  font-size: 1.2rem;
+  border: 1px solid #e2cfc6;
+  border-radius: 12px;
+  background: #f8eee8;
   color: var(--ink);
-  outline: none;
-  transition: border-color 0.15s;
-  min-height: 44px;
+  text-decoration: none;
 }
 
-#typeInput::placeholder {
-  font-family: "IBM Plex Sans Arabic", sans-serif;
-  font-size: 0.8rem;
-  color: var(--ink-faint);
+.sub-card svg {
+  flex: none;
 }
 
-#typeInput:focus {
-  border-color: rgba(26, 23, 20, 0.28);
+.sub-card-copy {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--accent);
 }
 
-.presets-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.random-word-btn {
-  display: block;
-  width: 100%;
-  min-height: 42px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px dashed rgba(26, 23, 20, 0.22);
-  background: rgba(255, 253, 248, 0.85);
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-  text-align: center;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
-}
-
-.random-word-btn:hover {
-  border-color: rgba(26, 23, 20, 0.4);
-  border-style: solid;
-  color: var(--ink);
-  background: #fff;
-}
-
-.random-word-btn:focus-visible {
-  outline: 2px solid rgba(139, 58, 42, 0.65);
-  outline-offset: 2px;
-}
-
-.presets-label {
-  font-size: 0.72rem;
-  color: var(--ink-faint);
-}
-
-.presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.preset {
-  min-width: 40px;
-  min-height: 40px;
-  padding: 0 10px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  font-family: "Amiri", serif;
-  font-size: 1.15rem;
-  color: var(--ink-soft);
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.preset:hover,
-.preset.active {
-  background: rgba(26, 23, 20, 0.04);
-  border-color: var(--line);
-  color: var(--ink);
-}
-
+/* ── On-screen Arabic keyboard ── */
 .keyboard-block {
+  margin-top: 4px;
   min-width: 0;
 }
 
-.ar-keyboard-host {
-  width: 100%;
-}
-
 .ar-keyboard {
-  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1193,55 +870,28 @@ select {
   -webkit-user-select: none;
 }
 
+.ar-kb-rows {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .ar-kb-toolbar {
+  order: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
   gap: 6px;
-  order: 2;
-  margin-top: 2px;
 }
 
 .ar-kb-hint {
   display: none;
 }
 
-.ar-kb-chip {
-  min-height: 28px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  font-size: 0.68rem;
-  color: var(--ink-soft);
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.ar-kb-chip.active,
-.ar-kb-chip:hover {
-  border-color: rgba(26, 23, 20, 0.22);
-  color: var(--ink);
-  background: rgba(26, 23, 20, 0.04);
-}
-
-.ar-kb-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  order: 1;
-}
-
 .ar-kb-row {
   display: flex;
-  justify-content: stretch;
   gap: 3px;
-  flex-wrap: nowrap;
-}
-
-.ar-kb-row.actions {
-  margin-top: 2px;
-  gap: 4px;
 }
 
 .ar-kb-row.marks {
@@ -1254,928 +904,497 @@ select {
 .ar-key {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 1px;
+  border: 1px solid var(--line);
   border-radius: 7px;
-  border: 1px solid rgba(26, 23, 20, 0.1);
-  background: rgba(255, 253, 248, 0.9);
-  font-family: "Amiri", serif;
-  font-size: 1.05rem;
+  background: var(--surface);
+  font-family: var(--naskh);
+  font-size: 18px;
   line-height: 1;
   color: var(--ink);
-  box-shadow: 0 1px 0 rgba(26, 23, 20, 0.04);
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: background 0.1s, transform 0.08s;
 }
 
 .ar-key:active {
-  background: rgba(26, 23, 20, 0.08);
-  transform: scale(0.97);
+  background: var(--seg);
 }
 
-.ar-key.wide {
-  flex: 1.25 1 0;
-  font-family: "IBM Plex Sans Arabic", sans-serif;
-  font-size: 0.7rem;
-  color: var(--ink-soft);
-}
-
+.ar-key.wide,
 .ar-key.action {
-  background: rgba(26, 23, 20, 0.03);
-  font-family: "IBM Plex Sans Arabic", sans-serif;
-  font-size: 0.72rem;
-  color: var(--ink-soft);
+  flex: 1.25 1 0;
+  font-family: var(--ui);
+  font-size: 12px;
+  color: var(--ink-2);
 }
 
 .ar-key.action.active {
-  border-color: rgba(139, 58, 42, 0.35);
-  color: var(--accent);
-  background: rgba(139, 58, 42, 0.06);
-}
-
-/* ── Right panel ── */
-.panel {
-  padding-top: 8px;
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-}
-
-.panel-block + .panel-block {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-
-.panel-title {
-  margin: 0 0 14px;
-  font-family: "Cormorant Garamond", serif;
-  font-size: 1.1rem;
-  font-weight: 400;
-  color: var(--ink);
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.panel-title .glyph {
-  font-family: "Amiri", serif;
-  font-size: 1.2rem;
-  color: var(--ink-soft);
-}
-
-.slider-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 6px 12px;
-  margin-bottom: 16px;
-}
-
-.slider-label {
-  grid-column: 1;
-  grid-row: 1;
-  font-size: 0.86rem;
-  color: var(--ink-soft);
-}
-
-.slider-val {
-  grid-column: 2;
-  grid-row: 1;
-  font-family: "Cormorant Garamond", serif;
-  font-size: 0.95rem;
-  text-align: right;
-  color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-input[type="range"] {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 24px;
-  background: transparent;
-  margin: 0;
-}
-
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 1px;
-  background: rgba(26, 23, 20, 0.18);
-}
-
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 15px;
-  height: 15px;
-  margin-top: -7px;
-  border-radius: 50%;
-  background: var(--ink);
-  border: none;
-  box-shadow: 0 0 0 3px var(--bg);
-  cursor: grab;
-}
-
-input[type="range"]::-moz-range-track {
-  height: 1px;
-  background: rgba(26, 23, 20, 0.18);
-  border: none;
-}
-
-input[type="range"]::-moz-range-thumb {
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--ink);
-  border: none;
-  cursor: grab;
-}
-
-.field {
-  margin-bottom: 16px;
-}
-
-.field-label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 0.78rem;
-  color: var(--ink-faint);
-}
-
-.seg {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 12px;
-  align-items: baseline;
-}
-
-.seg.wrap {
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-
-.seg-btn {
-  padding: 0;
-  font-size: 0.82rem;
-  color: var(--ink-faint);
-  border-bottom: 1px solid transparent;
-  transition: color 0.15s, border-color 0.15s;
-}
-
-.seg-btn:hover {
-  color: var(--ink-soft);
-}
-
-.seg-btn.active {
-  color: var(--ink);
-  border-bottom-color: var(--ink);
-}
-
-/* Script choice deserves to read as a clear decision, not helper text. */
-#styleHint {
-  margin-bottom: 12px;
-  color: var(--ink-soft);
-  font-size: 0.86rem;
-  line-height: 1.45;
-}
-
-#styleSeg.styles {
-  gap: 8px;
-  align-items: center;
-}
-
-#styleSeg .seg-btn {
-  min-height: 36px;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(255, 253, 248, 0.6);
-  color: var(--ink-soft);
-  font-size: 0.84rem;
-  line-height: 1;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
-}
-
-#styleSeg .seg-btn:hover {
-  border-color: rgba(26, 23, 20, 0.28);
-  color: var(--ink);
-}
-
-#styleSeg .seg-btn.active {
-  border-bottom-color: var(--ink);
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 500;
-}
-
-/* Other choice controls use the same clear selected state as script styles. */
-.form-card.active {
-  border-color: var(--ink);
-  background: var(--ink);
-  box-shadow: none;
-}
-
-.form-card.active .form-glyph,
-.form-card.active .form-label-ar,
-.form-card.active .form-label-en {
-  color: var(--paper);
-}
-
-.form-card.form-card-chain.active {
   border-color: var(--accent);
-  background: var(--accent);
-  box-shadow: none;
+  color: var(--accent);
 }
 
-.form-card.form-card-chain.active .form-label-en {
-  color: rgba(247, 242, 232, 0.82);
-}
-
-.practice-word-btn.active {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-div.seg[aria-label="surface"] {
-  align-items: center;
-  gap: 8px;
-}
-
-.seg [data-surface] {
+.ar-kb-chip {
   min-height: 36px;
-  padding: 7px 10px;
+  padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(255, 253, 248, 0.6);
-  color: var(--ink-soft);
-  line-height: 1;
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--ink-2);
 }
 
-.seg [data-surface]:hover {
-  border-color: rgba(26, 23, 20, 0.28);
-  color: var(--ink);
-}
-
-.seg [data-surface].active {
-  border-bottom-color: var(--ink);
+.ar-kb-chip.active,
+.ar-kb-chip:hover {
   border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 500;
-}
-
-.check-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  color: var(--ink-soft);
-  font-size: 0.82rem;
-  user-select: none;
-}
-
-.check-row input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.radio-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1px solid rgba(26, 23, 20, 0.35);
-  display: inline-grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.radio-dot::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: transparent;
-  transition: background 0.15s;
-}
-
-.check-row input:checked + .radio-dot::after {
-  background: var(--ink);
-}
-
-.teach-note {
-  margin: 0 0 12px;
-  font-size: 0.82rem;
-  line-height: 1.45;
-  color: var(--ink-faint);
-  max-width: 28ch;
-}
-
-.teach-note.subtle {
-  margin: 4px 0 0;
-  font-size: 0.68rem;
-  max-width: 26ch;
-}
-
-.teach-play {
-  display: block;
-  width: 100%;
-  margin-bottom: 14px;
-  padding: 9px 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(26, 23, 20, 0.14);
-  background: rgba(26, 23, 20, 0.04);
-  font-size: 0.8rem;
   color: var(--ink);
-  text-align: center;
-  transition: background 0.15s, border-color 0.15s;
-  touch-action: manipulation;
 }
 
-.teach-play:hover {
-  background: rgba(26, 23, 20, 0.07);
-  border-color: rgba(26, 23, 20, 0.22);
-}
-
-.teach-play:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.teach-speed-row {
-  margin-bottom: 0;
-}
-
-/* ════════════════════════════════════════════════════════
-   Responsive — desktop → iPad → iPhone
-   Principle: paper is the product. Everything else supports it.
-   ════════════════════════════════════════════════════════ */
-
-/* Large tablet / small laptop (still multi-column via min-width: 901) */
-@media (min-width: 901px) and (max-width: 1100px) {
-  :root {
-    --canvas: min(52vmin, 460px);
-    --kb-w: 220px;
-    --panel-w: 180px;
+/* ── Desktop ≥1200: language + GitHub sit inline in the top bar ── */
+@media (min-width: 1200px) {
+  .more-btn {
+    display: none;
   }
 
+  .more-menu {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .lang-seg button {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .lang-seg button[lang="ar"] {
+    font-size: 15px;
+  }
+
+  .github-link {
+    width: 44px;
+    justify-content: center;
+  }
+
+  .github-label {
+    display: none;
+  }
+}
+
+/* ── Below desktop: Subscribe becomes a pill, language/GitHub move to "⋯" ── */
+@media (max-width: 1199px) {
+  .topbar {
+    padding: 0 24px;
+  }
+
+  .brand {
+    font-size: 24px;
+  }
+
+  .top-actions {
+    gap: 8px;
+  }
+
+  .rail-right {
+    display: none;
+  }
+}
+
+/* ── 1000–1199: two columns (choices + paper) ── */
+@media (min-width: 1000px) and (max-width: 1199px) {
   .workspace {
-    gap: 20px;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 32px;
+    padding: 20px 24px;
+    --canvas: clamp(320px, min(100dvh - 188px, 100vw - 376px), 720px);
   }
 
-  .app.is-writing {
-    --kb-w: 210px;
-    --panel-w: 160px;
-    --canvas: min(56vmin, 480px);
+  .rail .block-paper {
+    display: flex;
   }
 }
 
-/* iPad portrait & small tablets — stack so paper stays large */
-@media (max-width: 900px) {
-  .app {
-    padding-top: max(16px, var(--safe-top));
-    padding-bottom: max(24px, var(--safe-bottom));
-    padding-inline: max(12px, var(--safe-left), var(--safe-right));
+/* ── Tablet 700–999: everything stacked, paper centred ── */
+@media (min-width: 700px) and (max-width: 999px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px 24px;
+    align-content: start;
+    /* 536 = 480 for the controls + 56 for the YouTube banner */
+    --canvas: clamp(300px, min(100vw - 48px, 100dvh - 536px), 720px);
   }
 
-  .title-block {
-    width: min(100%, 560px);
-    margin-bottom: 14px;
-    gap: 12px;
+  .app.is-writing .workspace {
+    grid-template-areas: "sub sub" "letter letter" "pos words" "paper paper" "tools tools";
+  }
+
+  .app.is-calligraphy .workspace {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "sub sub" "style style" "word paperswitch" "words words" "paper paper" "tools tools";
+  }
+
+  /* iPad: the YouTube line is a full-width banner, too long for the header */
+  .sub-card {
+    display: flex;
+    margin: 0;
   }
 
   .creator-cta {
-    margin-bottom: 0;
-  }
-
-  .practice-modes {
-    width: 100%;
-  }
-
-  .mode-btn {
-    min-height: var(--tap);
-    padding: 10px 12px;
-  }
-
-  .mode-sub {
-    display: none; /* save vertical space */
-  }
-
-  /* Paper nearly full width of the device (stacked layout is default) */
-  :root {
-    --canvas: min(86vw, 520px);
-  }
-
-  .app.is-writing {
-    --canvas: min(88vw, 540px);
-  }
-
-  .workspace {
-    width: 100%;
-    max-width: 640px;
-    gap: 20px;
-  }
-
-  .kb-rail,
-  .panel {
-    width: 100%;
-    max-width: none;
-    max-height: none;
-    overflow: visible;
-  }
-
-  .app.is-writing .writing-rail.writing-only {
-    max-height: none;
-    overflow: visible;
-  }
-
-  .canvas-col {
-    width: 100%;
-    align-items: center;
-  }
-
-  .canvas-wrap {
-    /* Slightly larger touch surface on tablet */
-    max-width: 100%;
-    touch-action: pan-y;
-  }
-
-  #ink {
-    touch-action: none;
-  }
-
-  .canvas-scroll-gutter {
-    display: block;
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 20px;
-    z-index: 4;
-    touch-action: pan-y;
-  }
-
-  .canvas-scroll-gutter-left {
-    left: 0;
-  }
-
-  .canvas-scroll-gutter-right {
-    right: 0;
-  }
-
-  .canvas-footer,
-  .hint {
-    width: min(100%, var(--canvas));
-  }
-
-  /* Alphabet strip: swipe sideways, don’t wrap into a tall block */
-  .alphabet-strip {
-    width: 100%;
-    max-width: 640px;
-    margin-bottom: 12px;
-    padding: 8px 10px;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
-
-  .alphabet-strip::-webkit-scrollbar {
     display: none;
+  }
+
+  .rail-left,
+  .stage {
+    display: contents;
+  }
+
+  .block {
+    gap: 8px;
+  }
+
+  .letter-grid {
+    grid-template-columns: repeat(15, minmax(0, 1fr));
   }
 
   .alphabet-btn {
-    /* Show part of the next letter so the alphabet reads as scrollable. */
-    min-width: 46px;
-    min-height: var(--tap);
-    flex-shrink: 0;
-    font-size: 1.25rem;
-  }
-
-  .quick-picker + .quick-picker {
-    display: flex;
-  }
-
-  .quick-picker-label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .quick-swipe-hint {
-    display: inline;
-    color: var(--ink-soft);
-    font-size: 0.68rem;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
-  .quick-form-strip {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 8px 10px;
-    border: 1px solid rgba(26, 23, 20, 0.08);
-    border-radius: 12px;
-    background: rgba(255, 253, 248, 0.7);
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-    direction: rtl;
-  }
-
-  .quick-form-strip::-webkit-scrollbar {
-    display: none;
+    min-height: 44px;
   }
 
   .quick-form-btn {
+    min-height: 58px;
+  }
+
+  .style-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .style-btn {
+    min-height: 62px;
+    padding: 4px 2px;
+  }
+
+  .style-name {
+    font-size: 19px;
+  }
+
+  .practice-word-btn,
+  .preset {
+    font-size: 17px;
+  }
+
+  .rail .block-paper {
     display: flex;
-    flex: 0 0 64px;
-    min-height: 60px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    padding: 4px 5px;
-    border-color: transparent;
-    border-radius: 8px;
+    grid-area: paperswitch;
+    align-self: start;
   }
 
-  .quick-form-btn.active {
-    border-color: rgba(26, 23, 20, 0.35);
-    background: #fff;
-    color: var(--ink);
-    box-shadow: 0 1px 6px rgba(60, 40, 20, 0.08);
-  }
-
-  .quick-form-glyph {
-    min-height: 1.2em;
-    font-family: "Noto Naskh Arabic", "Amiri", serif;
-    font-size: 1.35rem;
-    font-weight: 500;
-    line-height: 1.1;
-    direction: rtl;
-  }
-
-  .quick-form-label {
-    font-size: 0.62rem;
-    line-height: 1.1;
-  }
-
-  /* Forms: 2×2 still works; larger taps */
-  .form-card {
-    min-height: 72px;
-    min-height: max(72px, var(--tap) + 28px);
-  }
-
-  .form-card.form-card-chain {
-    min-height: var(--tap);
-  }
-
-  .practice-word-btn {
-    min-height: var(--tap);
-    padding: 8px 14px;
-  }
-
-  .pill {
-    min-height: var(--tap);
-    padding: 8px 14px;
-  }
-
-  .teach-play {
-    min-height: var(--tap);
-    padding: 12px 14px;
-    font-size: 0.9rem;
-  }
-
-  .slider-row {
-    min-height: var(--tap);
-    align-items: center;
-  }
-
-  .slider-row input[type="range"] {
-    min-height: 28px;
-  }
-
-  /* Writing tools panel: compact horizontal-friendly block */
-  .app.is-writing #writingTools.writing-only {
-    width: 100%;
-    max-width: var(--canvas);
-    margin-inline: auto;
-    padding: 14px 16px;
-    border-radius: 12px;
-    border: 1px solid rgba(26, 23, 20, 0.08);
-    background: rgba(255, 253, 248, 0.75);
-  }
-
-  .app.is-writing .writing-rail.writing-only {
-    width: 100%;
-    max-width: var(--canvas);
-    margin-inline: auto;
-  }
-
-  .app.is-writing .canvas-footer {
-    opacity: 1;
-  }
-
-  /* Calligraphy keyboard: full width, easier thumbs */
-  .calligraphy-only .ar-keyboard-host,
-  .ar-keyboard-host {
-    width: 100%;
-  }
-
-  .ar-key {
-    min-height: var(--tap);
-    font-size: 1.05rem;
-  }
-
-  .ar-kb-chip,
-  .kb-toggle {
-    min-height: var(--tap);
-    padding: 8px 12px;
-  }
-
-  .seg-btn {
-    min-height: 40px;
-    padding: 8px 12px;
-  }
-
-  .styles .seg-btn {
-    min-height: var(--tap);
-  }
-
-  /* Horizontal style chips on tablet/phone */
-  #styleSeg.styles {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    gap: 8px;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  #styleSeg.styles::-webkit-scrollbar {
-    display: none;
-  }
-
-  #styleSeg .seg-btn {
-    flex-shrink: 0;
+  .canvas-wrap,
+  .toolbar {
+    justify-self: center;
   }
 }
 
-/* iPhone & small phones */
-@media (max-width: 520px) {
+/* Grid areas shared by tablet and phone */
+@media (max-width: 999px) and (min-width: 0) {
+  .block-letter { grid-area: letter; }
+  .block-pos { grid-area: pos; }
+  .block-style { grid-area: style; }
+  .block-word { grid-area: word; }
+  .block-words { grid-area: words; }
+  .canvas-wrap { grid-area: paper; }
+  .toolbar { grid-area: tools; }
+  .sub-card { grid-area: sub; }
+}
+
+/* ── Phone <700: strips that scroll sideways, toolbar pinned below the paper ── */
+@media (max-width: 699px) {
+  .topbar {
+    height: 56px;
+    padding: 0 14px;
+    padding-top: env(safe-area-inset-top, 0px);
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    border-bottom: 0;
+  }
+
+  .brand {
+    font-size: 22px;
+  }
+
+  .modes {
+    margin-inline-start: auto;
+  }
+
+  .modes button {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .app[data-ui-language="en"] .mode-ar {
+    display: none;
+  }
+
+  .top-actions {
+    gap: 6px;
+  }
+
   .creator-cta {
-    max-width: calc(100vw - 80px);
-  }
-
-  .title-ar {
-    font-size: 1.55rem;
-  }
-
-  .title-en {
-    font-size: 1.55rem;
-  }
-
-  .title-block {
-    margin-bottom: 10px;
-    gap: 10px;
-  }
-
-  .mode-btn {
-    padding: 10px 10px;
-  }
-
-  .mode-ar {
-    font-size: 1.05rem;
-  }
-
-  .mode-en {
-    font-size: 0.92rem;
-  }
-
-  :root {
-    /* Paper fills most of the phone width — this is where people write */
-    --canvas: min(92vw, 400px);
-  }
-
-  .app.is-writing {
-    --canvas: min(92vw, 400px);
+    display: none;
   }
 
   .workspace {
-    gap: 16px;
-    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    /* Paper + tools fill the first screen, leaving the top of the next row peeking out
+       so it is obvious there is more below */
+    --canvas: max(240px, min(100vw - 32px, 100dvh - 464px));
   }
 
-  .letter-title-ar {
-    font-size: 1.35rem;
+  .app.is-writing .workspace {
+    grid-template-areas: "sub" "letter" "pos" "paper" "tools" "words";
+    align-content: start;
   }
 
-  .forms-note {
-    font-size: 0.7rem;
+  .app.is-calligraphy .workspace {
+    grid-template-areas: "sub" "style" "word" "words" "paper" "tools";
+    align-content: start;
+    --canvas: max(220px, min(100vw - 32px, 100dvh - 516px));
   }
 
-  .form-glyph {
-    font-size: 1.5rem;
+  .rail-left,
+  .stage {
+    display: contents;
   }
 
-  .form-card {
-    min-height: 68px;
-    padding: 8px 4px;
+  /* Section titles stay for screen readers only; the chips speak for themselves */
+  .block > .lbl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 
-  .presets-label {
-    font-size: 0.72rem;
+  .strip,
+  .block-words .chip-row {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 40px);
+    mask-image: linear-gradient(to right, transparent 0, #000 40px);
   }
 
-  /* Tool bar sticks under the paper — always one thumb-reach away */
-  .canvas-footer {
-    gap: 8px;
+  .strip::-webkit-scrollbar,
+  .block-words .chip-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .strip {
+    padding: 4px 14px;
+  }
+
+  .letter-grid,
+  .style-grid {
+    display: flex;
+    gap: 6px;
+    width: max-content;
+  }
+
+  .alphabet-btn {
+    width: 46px;
+    height: 46px;
+    flex: none;
+  }
+
+  .style-btn {
+    flex: none;
+    min-height: 54px;
+    padding: 4px 12px;
+  }
+
+  .style-name {
+    font-size: 17px;
+  }
+
+  .block-pos {
+    padding: 8px 14px 0;
+  }
+
+  .form-row {
+    gap: 5px;
+  }
+
+  .quick-form-btn {
+    min-height: 54px;
+  }
+
+  .quick-form-glyph {
+    font-size: 18px;
+  }
+
+  .block-word {
+    padding: 8px 14px 0;
+  }
+
+  .block-words .chip-row {
+    flex-wrap: nowrap;
+    padding: 10px 14px 0;
+  }
+
+  /* Writing: practice words sit under the tools, so give them two lines instead of a sideways scroll */
+  .app.is-writing .block-words .chip-row {
     flex-wrap: wrap;
-    justify-content: center;
-    position: sticky;
-    bottom: max(10px, var(--safe-bottom));
-    z-index: 20;
-    width: min(100%, var(--canvas));
-    max-width: 100%;
-    margin-inline: auto;
-    padding: 10px 12px;
-    border-radius: 14px;
-    border: 1px solid rgba(26, 23, 20, 0.1);
-    background: rgba(247, 242, 232, 0.94);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 6px 24px rgba(40, 30, 15, 0.08);
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
-  .tool-seg {
-    width: 100%;
-    justify-content: stretch;
+  .app.is-calligraphy .block-words .chip-row {
+    padding-top: 8px;
   }
 
-  .tool-btn {
-    flex: 1;
-    min-height: var(--tap);
-    font-size: 0.85rem;
-  }
-
-  #adjustSizeBtn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .footer-actions {
-    gap: 8px;
-    width: 100%;
-    justify-content: center;
-  }
-
-  .footer-actions .pill {
-    flex: 1 1 calc(50% - 8px);
-    min-height: var(--tap);
-    text-align: center;
-    font-size: 0.8rem;
-  }
-
-  .stroke-count {
-    display: none; /* noise on phone */
-  }
-
-  /* The top form chooser already covers this on phones. */
-  .app.is-writing .writing-rail .forms-block {
-    display: none;
-  }
-
-  .app.is-writing .writing-rail .practice-words-block .writing-random-word {
-    display: none;
-  }
-
-  .app.is-calligraphy .calligraphy-style-strip > .random-word-btn {
-    display: none;
-  }
-
-  .app.is-writing #dockRandomAlphabetWordBtn.dock-random-btn,
-  .app.is-calligraphy #dockRandomWordBtn.dock-random-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* Fatter pen size slider for thumbs */
-  input[type="range"] {
-    height: 28px;
-  }
-
-  input[type="range"]::-webkit-slider-thumb {
-    width: 28px;
-    height: 28px;
-  }
-
-  /* Compact mode switcher */
-  .title-block {
-    margin-bottom: 8px;
-  }
-
-  .mode-btn {
-    padding: 8px 10px;
-  }
-
-  .mode-ar {
-    font-size: 1rem;
-  }
-
-  .hint {
-    font-size: 0.72rem;
-    text-align: center;
-  }
-
-  .panel-title {
-    font-size: 0.95rem;
-  }
-
-  .teach-note {
-    max-width: none;
-  }
-
-  /* Prevent double-tap zoom delays on controls */
-  .mode-btn,
-  .alphabet-btn,
-  .form-card,
   .practice-word-btn,
-  .pill,
-  .teach-play,
-  .seg-btn,
   .preset {
-    touch-action: manipulation;
-  }
-}
-
-/* Short landscape phones / landscape iPhone — keep paper usable */
-@media (max-height: 480px) and (orientation: landscape) {
-  .app {
-    padding-top: max(8px, var(--safe-top));
-    padding-bottom: max(12px, var(--safe-bottom));
-  }
-
-  .title-block {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-bottom: 8px;
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .practice-modes {
-    width: min(100%, 360px);
-  }
-
-  .mode-sub {
-    display: none;
-  }
-
-  :root {
-    --canvas: min(52vh, 70vw, 320px);
-  }
-
-  .alphabet-strip {
-    margin-bottom: 8px;
-  }
-}
-
-/* Prefer larger paper when device has room and is touch-primary */
-@media (hover: none) and (pointer: coarse) {
-  .alphabet-btn,
-  .form-card,
-  .practice-word-btn,
-  .pill,
-  .seg-btn,
-  .preset {
-    /* Finger-friendly even if desktop media width is large (iPad Pro) */
-    min-height: max(40px, var(--tap) - 4px);
+    font-size: 17px;
   }
 
   .canvas-wrap {
-    /* Apple Pencil / finger: no accidental page gestures */
-    touch-action: none;
+    justify-self: center;
+    margin-top: 12px;
+  }
+
+  .app.is-calligraphy .canvas-wrap {
+    margin-top: 10px;
+  }
+
+  /* Subscribe sits at the top on phones, right under the header */
+  .sub-card {
+    display: flex;
+    margin: 0 14px 8px;
+  }
+
+  /* Right under the paper; only sticks to the bottom when the screen is too short to show it */
+  .toolbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    /* Same width as the paper, so it never looks stretched on wide phones */
+    width: max(var(--canvas), min(100vw - 28px, 340px));
+    max-width: calc(100vw - 28px);
+    justify-self: center;
+    margin: 10px 0 0;
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "primary toggle arrows" "tools tools tools";
+    gap: 8px;
+    padding: 10px 10px max(10px, var(--safe-bottom));
+    background: var(--surface);
+  }
+
+  .tools {
+    grid-area: tools;
+    justify-content: space-between;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .toggle {
+    grid-area: toggle;
+    margin: 0;
+    padding: 0 12px;
+  }
+
+  #dockArrowsBtn {
+    grid-area: arrows;
+  }
+
+  /* Narrow phones: the main button's words wrap instead of pushing the row off screen */
+  .toolbar .primary {
+    min-width: 0;
+    padding: 0 12px;
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .toolbar .tool {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .primary {
+    grid-area: primary;
   }
 }
 
-/* iPad Pro landscape still gets a sensible three-column writing layout */
-@media (min-width: 901px) and (max-width: 1180px) and (hover: none) {
-  .app.is-writing {
-    --kb-w: 200px;
-    --panel-w: 160px;
-    --canvas: min(50vmin, 480px);
+/* Fingers and Apple Pencil: every target at least 44px */
+@media (pointer: coarse) {
+  .seg button,
+  .ar-key,
+  .ar-kb-chip {
+    min-height: 44px;
   }
+}
+
+/* Tall phones: spare height goes to a two-row letter strip, so more letters show at once */
+@media (max-width: 699px) and (min-height: 860px) {
+  .letter-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, 46px);
+    grid-auto-columns: 46px;
+  }
+
+  /* Calligraphy: styles in two rows of four, practice words on two lines */
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: auto;
+  }
+
+  .style-btn {
+    padding: 4px 2px;
+  }
+
+  .app.is-calligraphy .block-words .chip-row {
+    flex-wrap: wrap;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .app.is-calligraphy .workspace {
+    --canvas: max(220px, min(100vw - 32px, 100dvh - 590px));
+  }
+
+  /* The second letter row takes 52px, so the paper gives that back */
+  .app.is-writing .workspace {
+    --canvas: max(240px, min(100vw - 32px, 100dvh - 518px));
+  }
+}
+
+/* Short phones: slimmer YouTube card so the paper keeps its room */
+@media (max-width: 699px) and (max-height: 720px) {
+  .sub-card {
+    padding: 6px 10px;
+  }
+
+}
+
+/* Gulzar (Nastaʿlīq) has very tall marks; shrink its name so they stay inside the button */
+.style-btn[data-style="nastaliq"] .style-name {
+  transform: scale(0.72);
+  transform-origin: center 90%;
 }

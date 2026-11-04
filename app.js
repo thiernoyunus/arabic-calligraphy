@@ -4,12 +4,10 @@
   const inkCanvas = document.getElementById("ink");
   const canvasWrap = document.getElementById("canvasWrap");
   const qalamCursor = document.getElementById("qalamCursor");
-  const strokeNumbers = document.getElementById("strokeNumbers");
   const charBadge = document.getElementById("charBadge");
   const strokeCountEl = document.getElementById("strokeCount");
   const typeInput = document.getElementById("typeInput");
   const presetsEl = document.getElementById("presets");
-  const showMeBtn = document.getElementById("showMeBtn");
   const styleSeg = document.getElementById("styleSeg");
   const kbHost = document.getElementById("arabicKeyboard");
   const kbToggle = document.getElementById("kbToggle");
@@ -26,6 +24,7 @@
     style: "naskh",
     /** Faint model on paper for tracing (UI label: guide) */
     ghost: true,
+    arrows: true,
     playSpeed: 1,
     teaching: false,
     showMeasures: true,
@@ -41,7 +40,6 @@
     textSize: 1,
     current: findLetter("ب"),
     kbOpen: false,
-    hasWatched: false,
     uiLanguage: (() => {
       try {
         return localStorage.getItem("ink-ui-language") === "ar" ? "ar" : "en";
@@ -53,66 +51,69 @@
 
   const UI = {
     en: {
-      forms: "Letter forms",
+      letter: "Letter",
+      position: "Position in a word",
       words: "Practice words",
-      hideKeyboard: "Hide keyboard",
-      showKeyboard: "Show keyboard",
+      style: "Style",
+      word: "Word",
+      yourWord: "Your word",
+      surprise: "Surprise me",
+      hideKeyboard: "Hide Arabic keyboard",
+      showKeyboard: "Show Arabic keyboard",
       typeArabic: "Type Arabic",
-      randomWord: "Random word",
-      randomAlphabetWord: "Random practice word",
-      adjustSizes: "Adjust sizes",
       pen: "Pen",
       eraser: "Eraser",
       undo: "Undo",
-      clear: "Clear page",
-      watch: "Watch the stroke order",
+      clear: "Clear",
+      size: "Size",
+      outline: "Outline",
+      arrows: "Arrows",
+      watch: "How to write it",
       watching: "Writing…",
-      watchAgain: "Watch again",
-      traceOn: "Tracing outline: on",
-      traceOff: "Tracing outline: off",
       penSize: "Pen size",
       textSize: "Text size",
-      writingHelp: "Watch first, then trace the light outline on the paper.",
-      outlineHelp: "The tracing outline stays on while you practice.",
-      outlineSettings: "Changes the tracing outline on the paper.",
+      writingHelp: "Press How to write it to watch, then trace the outline.",
       paper: "Paper",
       plain: "Plain",
       lines: "Lines",
-      watchTitle: "Watch the stroke order",
-      watchHelp: "Watch once. The paper will reset to the tracing outline for your turn.",
-      yourTurn: "Your turn — trace the light outline.",
-      randomHint: "Random word · {word}. Watch the stroke order, then trace the light outline.",
+      aboutLetter: "About this letter",
+      aboutStyle: "About {style}",
+      cta: "Click here to learn how to build apps like this using AI",
+      source: "Source code",
+      alone: "alone",
     },
     ar: {
-      forms: "أشكال الحروف",
+      letter: "الحرف",
+      position: "موضعه في الكلمة",
       words: "كلمات للتدريب",
-      hideKeyboard: "إخفاء لوحة المفاتيح",
-      showKeyboard: "إظهار لوحة المفاتيح",
+      style: "نوع الخط",
+      word: "الكلمة",
+      yourWord: "كلمتك",
+      surprise: "كلمة مفاجئة",
+      hideKeyboard: "إخفاء لوحة المفاتيح العربية",
+      showKeyboard: "إظهار لوحة المفاتيح العربية",
       typeArabic: "اكتب بالعربية",
-      randomWord: "كلمة عشوائية",
-      randomAlphabetWord: "كلمة تدريب عشوائية",
-      adjustSizes: "تعديل الأحجام",
       pen: "قلم",
       eraser: "ممحاة",
       undo: "تراجع",
-      clear: "مسح الصفحة",
-      watch: "شاهد ترتيب الخطوات",
-      watching: "جارٍ العرض…",
-      watchAgain: "شاهد مرة أخرى",
-      traceOn: "نموذج التتبع: ظاهر",
-      traceOff: "نموذج التتبع: مخفي",
+      clear: "مسح",
+      size: "الحجم",
+      outline: "النموذج",
+      arrows: "الأسهم",
+      watch: "كيف تُكتب",
+      watching: "جارٍ الكتابة…",
       penSize: "حجم القلم",
       textSize: "حجم النص",
-      writingHelp: "شاهد أولًا، ثم تتبع النموذج الفاتح على الورقة.",
-      outlineHelp: "يبقى نموذج التتبع ظاهرًا أثناء التدريب.",
-      outlineSettings: "يغيّر نموذج التتبع على الورقة.",
+      writingHelp: "اضغط «كيف تُكتب» لتشاهد، ثم تتبّع النموذج.",
       paper: "الورق",
       plain: "سادة",
       lines: "سطور",
-      watchTitle: "شاهد ترتيب الخطوات",
-      watchHelp: "شاهد مرة، ثم تعود الورقة إلى نموذج التتبع لتجرب بنفسك.",
-      yourTurn: "حان دورك — تتبع النموذج الفاتح.",
-      randomHint: "كلمة عشوائية · {word}. شاهد ترتيب الخطوات ثم تتبع النموذج الفاتح.",
+      aboutLetter: "عن هذا الحرف",
+      aboutStyle: "عن {style}",
+      styleHelp: "اختر نوع الخط الذي تريد التدريب عليه، ثم اضغط «كيف تُكتب».",
+      cta: "اضغط هنا لتتعلّم كيف تبني تطبيقات كهذه بالذكاء الاصطناعي",
+      source: "الشيفرة المصدرية",
+      alone: "منفصل",
     },
   };
 
@@ -126,24 +127,16 @@
     return text;
   }
 
-  function setUiText(id, key) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = t(key);
-  }
-
   function showMeLabel() {
     if (state.teaching) return t("watching");
-    return t(state.hasWatched ? "watchAgain" : "watch");
+    return t("watch");
   }
 
   function syncActionLabels() {
     const label = showMeLabel();
-    [teachPlayBtn, showMeBtn, writingShowMeBtn, dockShowMeBtn]
-      .filter(Boolean)
-      .forEach((btn) => {
-        btn.textContent = label;
-        btn.setAttribute("aria-label", label);
-      });
+    if (!dockShowMeBtn) return;
+    dockShowMeBtn.querySelector(".primary-label").textContent = label;
+    dockShowMeBtn.setAttribute("aria-label", label);
   }
 
   function setUiLanguage(language) {
@@ -151,6 +144,7 @@
     const appEl = document.querySelector(".app");
     if (appEl) appEl.dataset.uiLanguage = state.uiLanguage;
     document.documentElement.lang = state.uiLanguage;
+    document.documentElement.dir = state.uiLanguage === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-ui-language-choice]").forEach((btn) => {
       const on = btn.dataset.uiLanguageChoice === state.uiLanguage;
       btn.classList.toggle("active", on);
@@ -159,35 +153,15 @@
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       el.textContent = t(el.dataset.i18n);
     });
-    setUiText("penToolBtn", "pen");
-    setUiText("eraseToolBtn", "eraser");
-    setUiText("clearBtn", "clear");
-    setUiText("randomWordBtn", "randomWord");
-    setUiText("randomAlphabetWordBtn", "randomAlphabetWord");
-    setUiText("dockRandomWordBtn", "randomWord");
-    setUiText("dockRandomAlphabetWordBtn", "randomAlphabetWord");
-    setUiText("adjustSizeBtn", "adjustSizes");
     if (typeInput) typeInput.placeholder = t("typeArabic");
-    if (kbToggle) {
-      kbToggle.textContent = t(state.kbOpen ? "hideKeyboard" : "showKeyboard");
-    }
-    syncGhostUi();
+    syncKeyboardVisibility();
     syncActionLabels();
     keyboardController?.refresh?.();
     rebuildStyleButtonsForPractice();
     buildAlphabet();
     buildForms();
     buildPracticeWords();
-    if (state.practice !== "writing") {
-      const styleHint = document.getElementById("styleHint");
-      if (styleHint) {
-        styleHint.textContent =
-          state.uiLanguage === "ar"
-            ? "اختر نوع الخط الذي تريد التدريب عليه."
-            : getStyleProfile(state.style).description;
-      }
-      updateHint();
-    }
+    updateGuides();
     try {
       localStorage.setItem("ink-ui-language", state.uiLanguage);
     } catch (_) {
@@ -292,10 +266,6 @@
   function bindSeg(attr, key, onChange) {
     document.querySelectorAll(`[data-${attr}]`).forEach((btn) => {
       btn.addEventListener("click", () => {
-        document
-          .querySelectorAll(`[data-${attr}]`)
-          .forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
         state[key] = btn.getAttribute(`data-${attr}`);
         onChange();
       });
@@ -325,57 +295,53 @@
   document.querySelectorAll("[data-tool]").forEach((btn) => {
     btn.addEventListener("click", () => setTool(btn.dataset.tool));
   });
-  document.getElementById("adjustSizeBtn")?.addEventListener("click", () => {
-    const target = document.getElementById(
-      state.practice === "writing" ? "writingTools" : "penSettings"
-    );
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("undoBtn")?.addEventListener("click", () => {
+    brush.undo();
+    updateCount();
   });
   setTool("ink");
 
-  const ghostGuide = document.getElementById("ghostGuide");
-  const writingGhostGuide = document.getElementById("writingGhostGuide");
-  const teachPlayBtn = document.getElementById("teachPlayBtn");
-  const writingShowMeBtn = document.getElementById("writingShowMeBtn");
+  // Size panel and the "⋯" menu are native popovers; place them next to their button.
+  function placePopover(panel, btn) {
+    panel?.addEventListener("toggle", (e) => {
+      if (e.newState !== "open" || !btn) return;
+      const r = btn.getBoundingClientRect();
+      const w = panel.offsetWidth;
+      const h = panel.offsetHeight;
+      const left = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2));
+      const above = r.top - h - 8;
+      panel.style.left = `${left}px`;
+      panel.style.top = `${above >= 8 ? above : r.bottom + 8}px`;
+    });
+  }
+  placePopover(document.getElementById("sizePanel"), document.getElementById("sizeBtn"));
+  const moreMenu = document.getElementById("moreMenu");
+  const moreBtn = document.getElementById("moreBtn");
+  moreMenu?.addEventListener("toggle", (e) => {
+    if (e.newState !== "open" || !moreBtn) return;
+    const r = moreBtn.getBoundingClientRect();
+    moreMenu.style.top = `${r.bottom + 8}px`;
+    moreMenu.style.left = `${Math.max(8, Math.min(window.innerWidth - moreMenu.offsetWidth - 8, r.right - moreMenu.offsetWidth))}px`;
+  });
 
   const dockGhostBtn = document.getElementById("dockGhostBtn");
   const dockShowMeBtn = document.getElementById("dockShowMeBtn");
-  /** Avoid checkbox change events undoing setGhost while we sync UI */
-  let syncingGhostUi = false;
-
-  function syncGhostUi() {
-    if (dockGhostBtn) {
-      dockGhostBtn.classList.toggle("active", !!state.ghost);
-      dockGhostBtn.setAttribute("aria-pressed", state.ghost ? "true" : "false");
-      dockGhostBtn.textContent = t(state.ghost ? "traceOn" : "traceOff");
-    }
-  }
 
   function setGhost(on) {
     state.ghost = !!on;
-    syncingGhostUi = true;
-    try {
-      if (ghostGuide) ghostGuide.checked = state.ghost;
-      if (writingGhostGuide) writingGhostGuide.checked = state.ghost;
-    } finally {
-      syncingGhostUi = false;
-    }
-    syncGhostUi();
+    dockGhostBtn?.setAttribute("aria-pressed", state.ghost ? "true" : "false");
     updateGuides();
   }
 
-  if (ghostGuide) {
-    ghostGuide.addEventListener("change", (e) => {
-      if (syncingGhostUi) return;
-      setGhost(e.target.checked);
-    });
-  }
-  if (writingGhostGuide) {
-    writingGhostGuide.addEventListener("change", (e) => {
-      if (syncingGhostUi) return;
-      setGhost(e.target.checked);
-    });
-  }
+  const dockArrowsBtn = document.getElementById("dockArrowsBtn");
+  dockArrowsBtn?.addEventListener("click", (e) => {
+    e.preventDefault();
+    state.arrows = !state.arrows;
+    dockArrowsBtn.setAttribute("aria-pressed", state.arrows ? "true" : "false");
+    if (state.arrows && !state.ghost) setGhost(true);
+    else updateGuides();
+  });
+
   if (dockGhostBtn) {
     dockGhostBtn.addEventListener("click", (e) => {
       e.preventDefault();
@@ -386,12 +352,7 @@
   async function runShowMe() {
     if (state.teaching) return;
     state.teaching = true;
-    const playBtns = [
-      teachPlayBtn,
-      showMeBtn,
-      writingShowMeBtn,
-      dockShowMeBtn,
-    ].filter(Boolean);
+    const playBtns = [dockShowMeBtn].filter(Boolean);
     for (const b of playBtns) {
       b.disabled = true;
     }
@@ -403,7 +364,6 @@
       await new Promise((resolve) => setTimeout(resolve, 700));
       brush.clear();
       updateCount();
-      state.hasWatched = true;
       setGhost(true);
     } catch (err) {
       console.warn("Show me failed:", err);
@@ -417,9 +377,6 @@
     }
   }
 
-  if (teachPlayBtn) teachPlayBtn.addEventListener("click", runShowMe);
-  if (showMeBtn) showMeBtn.addEventListener("click", runShowMe);
-  if (writingShowMeBtn) writingShowMeBtn.addEventListener("click", runShowMe);
   if (dockShowMeBtn) dockShowMeBtn.addEventListener("click", runShowMe);
 
   // ── drawing (mouse, finger, Apple Pencil via Pointer Events) ──
@@ -490,21 +447,6 @@
   );
 
   // ── styles (qalam profiles) ───────────────────────────
-  function shortArabicLabel(profile) {
-    // Compact button labels; full names live in title tooltips
-    const map = {
-      naskh: "نسخ",
-      ruqah: "رقعة",
-      thuluth: "ثلث",
-      muhaqqaq: "محقّق",
-      kufic: "كوفي",
-      diwani: "ديواني",
-      maghrebi: "مغربي",
-      nastaliq: "نستعليق",
-    };
-    return map[profile.id] || profile.arabicName;
-  }
-
   function buildStyleButtons() {
     rebuildStyleButtonsForPractice();
   }
@@ -520,17 +462,7 @@
     const d = profile.defaults || {};
     if (d.weight != null) setPenSize(d.weight);
 
-    // Style hint under the picker
-    const styleHint = document.getElementById("styleHint");
-    if (styleHint && profile.description) {
-      styleHint.textContent =
-        state.uiLanguage === "ar"
-          ? "اختر نوع الخط الذي تريد التدريب عليه."
-          : profile.description;
-    }
-
     // Paper ruling from style (naskh lines, kufic squares, nastaliq hang)
-    paper.setGridKind(profile.gridKind || "baseline");
     paper.setPenAngle(profile.penAngleDeg != null ? profile.penAngleDeg : 35);
     // Measures only useful when grid is on in calligraphy
     paper.setShowMeasures(
@@ -563,7 +495,6 @@
   // ── Practice path: Writing vs Calligraphy ─────────────
   function setPractice(practice) {
     state.practice = practice === "calligraphy" ? "calligraphy" : "writing";
-    state.hasWatched = false;
     document.body.classList.toggle("is-writing", state.practice === "writing");
     document.body.classList.toggle(
       "is-calligraphy",
@@ -590,12 +521,7 @@
       paper.setShowMeasures(false);
       paper.setMode("grid");
       state.surface = "grid";
-      document
-        .querySelectorAll("[data-surface]")
-        .forEach((b) =>
-          b.classList.toggle("active", b.dataset.surface === "grid")
-        );
-      paper.setGridKind("baseline");
+      syncSurfaceButtons();
       paper.draw(cssSize());
       applyAlphabetForm(state.alphabetChar, state.formId || "isolated");
       buildAlphabet();
@@ -644,12 +570,18 @@
       if (!profile) continue;
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "seg-btn" + (id === state.style ? " active" : "");
+      btn.className = "style-btn" + (id === state.style ? " active" : "");
       btn.dataset.style = id;
-      btn.textContent =
-        state.uiLanguage === "ar"
-          ? shortArabicLabel(profile)
-          : profile.englishName;
+      btn.setAttribute("aria-pressed", id === state.style ? "true" : "false");
+      const name = document.createElement("span");
+      name.className = "style-name";
+      name.lang = "ar";
+      name.style.fontFamily = profile.guide?.fontFamily || "";
+      name.textContent = profile.arabicName;
+      const en = document.createElement("small");
+      en.className = "ui-en";
+      en.textContent = profile.englishName;
+      btn.append(name, en);
       btn.title =
         state.uiLanguage === "ar" ? profile.arabicName : profile.englishName;
       btn.setAttribute(
@@ -657,10 +589,10 @@
         state.uiLanguage === "ar" ? profile.arabicName : profile.englishName
       );
       btn.addEventListener("click", () => {
-        styleSeg
-          .querySelectorAll("[data-style]")
-          .forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
+        styleSeg.querySelectorAll("[data-style]").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
         applyStyle(id);
       });
       styleSeg.appendChild(btn);
@@ -681,12 +613,12 @@
         (entry.char === state.alphabetChar ? " active" : "");
       btn.textContent = entry.char;
       btn.title = state.uiLanguage === "ar" ? entry.nameAr : entry.name;
+      btn.setAttribute("aria-pressed", entry.char === state.alphabetChar ? "true" : "false");
       btn.addEventListener("click", () => {
         applyAlphabetForm(entry.char, "isolated", false);
         buildAlphabet();
         buildForms();
         buildPracticeWords();
-        requestAnimationFrame(scrollFormsIntoView);
       });
       host.appendChild(btn);
     }
@@ -729,18 +661,10 @@
     }, 320);
   }
 
-  function scrollFormsIntoView() {
-    const target =
-      document.getElementById("quickFormStrip") ||
-      document.getElementById("writingRail");
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
   function applyAlphabetForm(char, formId, scrollToPaper = true) {
     state.alphabetChar = char;
     state.formId = formId || "isolated";
     state.wordPractice = null;
-    state.hasWatched = false;
 
     const pack =
       typeof getLetterForms === "function"
@@ -777,7 +701,6 @@
     state.drillKind = "word";
     state.wordPractice = word;
     state.formId = null;
-    state.hasWatched = false;
     if (state.practice === "writing" && state.style !== "naskh") {
       applyStyle("naskh");
     }
@@ -792,113 +715,44 @@
   }
 
   function buildForms() {
-    const host = document.getElementById("formsGrid");
-    const quickHost = document.getElementById("quickFormStrip");
+    const host = document.getElementById("quickFormStrip");
     if (!host || typeof getLetterForms === "undefined") return;
 
     const pack = getLetterForms(state.alphabetChar);
-    const isolated = pack.forms.isolated;
     const chainGlyph =
       typeof getChainPractice === "function"
         ? getChainPractice(state.alphabetChar)
-        : state.alphabetChar + state.alphabetChar + state.alphabetChar;
-
-    host.innerHTML = "";
-    if (quickHost) quickHost.innerHTML = "";
-    const metas = typeof FORM_META !== "undefined" ? FORM_META : [];
-    const selectForm = (formId) => {
-      applyAlphabetForm(state.alphabetChar, formId);
-      buildForms();
-      buildAlphabet();
-      buildPracticeWords();
-    };
-    for (const meta of metas) {
-      const glyph = pack.forms[meta.id] || isolated;
-      const sameAsIsolated =
-        !pack.connectsLeft &&
-        (meta.id === "initial" || meta.id === "medial") &&
-        glyph === isolated;
-
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className =
-        "form-card" +
-        (meta.id === state.formId && state.drillKind === "form"
-          ? " active"
-          : "") +
-        (sameAsIsolated ? " is-same" : "");
-      card.innerHTML = `
-        <span class="form-glyph">${glyph}</span>
-        <span class="form-meta">
-          <span class="form-label-ar">${meta.labelAr}</span>
-          <span class="form-label-en">${meta.labelEn}</span>
-        </span>
-      `;
-      card.title = `${meta.labelEn} · ${meta.hint}`;
-      card.addEventListener("click", () => selectForm(meta.id));
-      host.appendChild(card);
-
-      if (quickHost) {
-        const quickButton = document.createElement("button");
-        quickButton.type = "button";
-        quickButton.className =
-          "quick-form-btn" +
-          (meta.id === state.formId && state.drillKind === "form" ? " active" : "");
-        quickButton.title = `${meta.labelEn} · ${meta.hint}`;
-        const quickGlyph = document.createElement("span");
-        quickGlyph.className = "quick-form-glyph";
-        quickGlyph.textContent = glyph;
-        const quickLabel = document.createElement("span");
-        quickLabel.className = "quick-form-label";
-        quickLabel.textContent = state.uiLanguage === "ar" ? meta.labelAr : meta.labelEn;
-        quickButton.append(quickGlyph, quickLabel);
-        quickButton.addEventListener("click", () => selectForm(meta.id));
-        quickHost.appendChild(quickButton);
-      }
-    }
-
-    // Connect card — full width
+        : state.alphabetChar.repeat(3);
     const chainMeta =
       typeof CHAIN_META !== "undefined"
         ? CHAIN_META
-        : {
-            id: "chain",
-            labelEn: "Connect",
-            labelAr: "وصل",
-            hint: "start + middle + end joined",
-          };
-    const chainCard = document.createElement("button");
-    chainCard.type = "button";
-    chainCard.className =
-      "form-card form-card-chain" +
-      (state.formId === "chain" && state.drillKind === "chain" ? " active" : "");
-    chainCard.innerHTML = `
-      <span class="form-glyph">${chainGlyph}</span>
-      <span class="form-meta">
-        <span class="form-label-ar">${chainMeta.labelAr}</span>
-        <span class="form-label-en">${chainMeta.labelEn}</span>
-      </span>
-    `;
-    chainCard.title = `${chainMeta.labelEn} · ${chainMeta.hint}`;
-    chainCard.addEventListener("click", () => selectForm("chain"));
-    host.appendChild(chainCard);
+        : { id: "chain", labelEn: "Connect", labelAr: "وصل", hint: "start + middle + end joined" };
+    const metas = [...(typeof FORM_META !== "undefined" ? FORM_META : []), chainMeta];
 
-    if (quickHost) {
-      const quickChain = document.createElement("button");
-      quickChain.type = "button";
-      quickChain.className =
-        "quick-form-btn" +
-        (state.formId === "chain" && state.drillKind === "chain" ? " active" : "");
-      quickChain.title = `${chainMeta.labelEn} · ${chainMeta.hint}`;
-      const quickGlyph = document.createElement("span");
-      quickGlyph.className = "quick-form-glyph";
-      quickGlyph.textContent = chainGlyph;
-      const quickLabel = document.createElement("span");
-      quickLabel.className = "quick-form-label";
-      quickLabel.textContent = state.uiLanguage === "ar" ? chainMeta.labelAr : chainMeta.labelEn;
-      quickChain.append(quickGlyph, quickLabel);
-      quickChain.addEventListener("click", () => selectForm("chain"));
-      quickHost.appendChild(quickChain);
+    host.innerHTML = "";
+    for (const meta of metas) {
+      const isChain = meta.id === "chain";
+      const on = meta.id === state.formId && state.drillKind === (isChain ? "chain" : "form");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quick-form-btn" + (on ? " active" : "");
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.title = `${meta.labelEn} · ${meta.hint}`;
+      const glyph = document.createElement("span");
+      glyph.className = "quick-form-glyph";
+      glyph.lang = "ar";
+      glyph.textContent = isChain ? chainGlyph : pack.forms[meta.id] || pack.forms.isolated;
+      const label = document.createElement("span");
+      label.className = "quick-form-label";
+      label.textContent = state.uiLanguage === "ar" ? meta.labelAr : meta.labelEn;
+      btn.append(glyph, label);
+      btn.addEventListener("click", () => {
+        applyAlphabetForm(state.alphabetChar, meta.id);
+        buildForms();
+        buildAlphabet();
+        buildPracticeWords();
+      });
+      host.appendChild(btn);
     }
   }
 
@@ -920,11 +774,9 @@
     for (const word of words) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className =
-        "practice-word-btn" +
-        (state.drillKind === "word" && state.wordPractice === word
-          ? " active"
-          : "");
+      const on = state.drillKind === "word" && state.wordPractice === word;
+      btn.className = "practice-word-btn" + (on ? " active" : "");
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
       btn.textContent = word;
       btn.dir = "rtl";
       btn.lang = "ar";
@@ -950,20 +802,20 @@
 
   function updateGuides() {
     // Ghost uses the SAME bitmap as Show me (shared cache) — no double-draw offset
-    // Hide while Show me is running so you never see two copies at once
-    const visible =
-      !state.teaching && (state.mode === "trace" || state.ghost);
+    // Stays on while Show me writes, so the pen fills in the outline
+    const visible = state.mode === "trace" || state.ghost;
     const ch = state.current?.char || "";
     const { profile, guide: g } = activeGuide();
     const size = Math.round(cssSize() || 400);
 
-    // Badge: short label for long phrases
+    // Badge: what is on the paper, e.g. "ب · ba · alone" or "سلام · Naskh"
     if (charBadge) {
       const short =
         ch.length > 18 ? [...ch].slice(0, 14).join("") + "…" : ch;
-      charBadge.textContent = short;
+      charBadge.textContent = ch ? [short, ...badgeExtras()].join(" · ") : "";
       charBadge.title = ch;
     }
+    updateAbout();
 
     if (!ghostCanvas) return;
     const gctx = ghostCanvas.getContext("2d");
@@ -991,10 +843,49 @@
         // Draw the identical layer Show me uses
         gctx.drawImage(shared.layer, 0, 0, size, size);
         gctx.globalAlpha = 1;
+        if (state.arrows && typeof drawStrokeArrows === "function") {
+          drawStrokeArrows(gctx, penStrokesFor(shared, size), size);
+        }
       }
     }
 
-    if (strokeNumbers) strokeNumbers.innerHTML = "";
+  }
+
+  function badgeExtras() {
+    const ar = state.uiLanguage === "ar";
+    if (state.practice === "calligraphy") {
+      const p = getStyleProfile(state.style);
+      return [ar ? p.arabicName : p.englishName];
+    }
+    if (state.drillKind === "word") return [];
+    const entry = typeof getAlphabetEntry === "function" ? getAlphabetEntry(state.alphabetChar) : null;
+    const meta =
+      state.formId === "chain"
+        ? typeof CHAIN_META !== "undefined" && CHAIN_META
+        : typeof FORM_META !== "undefined" && FORM_META.find((m) => m.id === state.formId);
+    return [
+      entry && (ar ? entry.nameAr : entry.name),
+      meta && (ar ? meta.labelAr : meta.labelEn.toLowerCase()),
+    ].filter(Boolean);
+  }
+
+  /** Desktop right rail: about the letter (writing) or the style (calligraphy). */
+  function updateAbout() {
+    const ar = state.uiLanguage === "ar";
+    const entry = typeof getAlphabetEntry === "function" ? getAlphabetEntry(state.alphabetChar) : null;
+    const letter = LETTERS.find((l) => l.char === state.alphabetChar);
+    const set = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    set("aboutGlyph", state.alphabetChar);
+    set("aboutName", entry ? (ar ? entry.nameAr : entry.name) : "");
+    // Tips are only written in English for now
+    set("aboutTip", ar ? "" : letter?.tip || "");
+    const p = getStyleProfile(state.style);
+    set("aboutStyleTitle", t("aboutStyle", { style: ar ? p.arabicName : p.englishName }));
+    set("aboutStyleName", p.arabicName);
+    set("aboutStyleDesc", ar ? t("styleHelp") : p.description || "");
   }
 
   function updateHint() {
@@ -1008,17 +899,21 @@
   function updatePresetsActive() {
     if (!presetsEl) return;
     presetsEl.querySelectorAll(".preset").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.char === state.current?.char);
+      const on = btn.dataset.char === state.current?.char;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
 
   function buildPresets() {
     if (!presetsEl) return;
     presetsEl.innerHTML = "";
-    for (const ch of PRESETS) {
+    // Calligraphy practice words only (single letters live in Writing mode)
+    for (const ch of PRESETS.filter((p) => [...p].length > 1)) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "preset";
+      btn.lang = "ar";
       btn.dataset.char = ch;
       btn.textContent = ch;
       btn.title = findLetter(ch).meaning;
@@ -1040,7 +935,6 @@
         ? randomPracticeWord(avoid)
         : "سلام";
     if (typeInput) typeInput.value = word;
-    state.hasWatched = false;
     setLetter(word);
     brush.clear();
     updateCount();
@@ -1050,10 +944,6 @@
   const randomWordBtn = document.getElementById("randomWordBtn");
   if (randomWordBtn) {
     randomWordBtn.addEventListener("click", applyRandomWord);
-  }
-  const dockRandomWordBtn = document.getElementById("dockRandomWordBtn");
-  if (dockRandomWordBtn) {
-    dockRandomWordBtn.addEventListener("click", applyRandomWord);
   }
 
   const randomAlphabetWordBtn = document.getElementById("randomAlphabetWordBtn");
@@ -1066,12 +956,6 @@
   }
   if (randomAlphabetWordBtn) {
     randomAlphabetWordBtn.addEventListener("click", applyRandomAlphabetWord);
-  }
-  const dockRandomAlphabetWordBtn = document.getElementById(
-    "dockRandomAlphabetWordBtn"
-  );
-  if (dockRandomAlphabetWordBtn) {
-    dockRandomAlphabetWordBtn.addEventListener("click", applyRandomAlphabetWord);
   }
 
   function syncFromInput(commit) {
@@ -1093,7 +977,6 @@
     updatePresetsActive();
     updateHint();
     if (commit) {
-      state.hasWatched = false;
       brush.clear();
       updateCount();
       setLetter(trimmed);
@@ -1131,7 +1014,10 @@
     if (!kbToggle || !kbDock) return;
     kbDock.classList.toggle("is-collapsed", !state.kbOpen);
     kbToggle.setAttribute("aria-expanded", state.kbOpen ? "true" : "false");
-    kbToggle.textContent = t(state.kbOpen ? "hideKeyboard" : "showKeyboard");
+    kbToggle.classList.toggle("active", state.kbOpen);
+    const label = t(state.kbOpen ? "hideKeyboard" : "showKeyboard");
+    kbToggle.setAttribute("aria-label", label);
+    kbToggle.title = label;
   }
 
   if (kbToggle && kbDock) {
@@ -1186,7 +1072,16 @@
   }
 
   // ── surface (plain / lines) ───────────────────────────
+  function syncSurfaceButtons() {
+    document.querySelectorAll("[data-surface]").forEach((b) => {
+      const on = b.dataset.surface === state.surface;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
   bindSeg("surface", "surface", () => {
+    syncSurfaceButtons();
     paper.setMode(state.surface);
     paper.setShowMeasures(
       state.practice === "calligraphy" && state.surface === "grid"
